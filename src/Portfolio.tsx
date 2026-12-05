@@ -30,7 +30,7 @@ const PROFILE = {
   tagline:
     'Multimedia and motion designer. I create graphics, animation and video that make ideas easy to see and remember, and I am now taking my work into 3D.',
   location: 'Bangkok, Thailand',
-  email: 'you@example.com',
+  email: 'rtpmn21@gmail.com',
   cvUrl: '/cv.pdf',
   // GitHub and LinkedIn: add these back once the profiles are ready.
 }
