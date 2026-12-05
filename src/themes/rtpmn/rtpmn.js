@@ -362,12 +362,29 @@ export const rtpmnTheme = {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
       },
+      "base": {
+        "transition": "background 0.25s, color 0.25s, box-shadow 0.25s",
+        ":hover": {
+          "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "color": "#18181b"
+        }
+      },
       "variant:chrome": {
         "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
         "color": "#18181b",
         "borderColor": "#a1a1aa",
         "borderWidth": "1px",
-        "borderStyle": "solid"
+        "borderStyle": "solid",
+        ":hover": {
+          "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "color": "#18181b",
+          "boxShadow": "0 0 10px 2px rgb(255 255 255 / 0.8), 0 0 26px 6px rgb(255 255 255 / 0.35)"
+        },
+        "@light": {
+          ":hover": {
+            "boxShadow": "0 0 10px 2px rgb(161 161 170 / 0.7), 0 0 24px 6px rgb(161 161 170 / 0.3)"
+          }
+        }
       }
     },
     "badge": {
@@ -491,6 +508,48 @@ export const rtpmnTheme = {
     "section": {
       "base": {
         "padding": "var(--spacing-3)"
+      }
+    },
+    "clickable-card": {
+      "base": {
+        "transition": "box-shadow 0.25s, transform 0.25s",
+        ":hover": {
+          "borderColor": "transparent",
+          "backgroundImage": "linear-gradient(var(--color-background-card), var(--color-background-card)), linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "backgroundOrigin": "border-box",
+          "backgroundClip": "padding-box, border-box",
+          "boxShadow": "0 0 18px -4px rgb(165 180 252 / 0.55)"
+        }
+      }
+    },
+    "top-nav-item": {
+      "base": {
+        ":hover": {
+          "backgroundImage": "linear-gradient(110deg, var(--astryx-theme-rtpmn-chrome-1), var(--astryx-theme-rtpmn-chrome-2), var(--astryx-theme-rtpmn-chrome-3), var(--astryx-theme-rtpmn-chrome-4), var(--astryx-theme-rtpmn-chrome-5), var(--astryx-theme-rtpmn-chrome-1))",
+          "backgroundClip": "text",
+          "color": "transparent",
+          "WebkitTextFillColor": "transparent"
+        }
+      }
+    },
+    "tab": {
+      "base": {
+        ":hover": {
+          "backgroundImage": "linear-gradient(110deg, var(--astryx-theme-rtpmn-chrome-1), var(--astryx-theme-rtpmn-chrome-2), var(--astryx-theme-rtpmn-chrome-3), var(--astryx-theme-rtpmn-chrome-4), var(--astryx-theme-rtpmn-chrome-5), var(--astryx-theme-rtpmn-chrome-1))",
+          "backgroundClip": "text",
+          "color": "transparent",
+          "WebkitTextFillColor": "transparent"
+        }
+      }
+    },
+    "link": {
+      "base": {
+        ":hover": {
+          "backgroundImage": "linear-gradient(110deg, var(--astryx-theme-rtpmn-chrome-1), var(--astryx-theme-rtpmn-chrome-2), var(--astryx-theme-rtpmn-chrome-3), var(--astryx-theme-rtpmn-chrome-4), var(--astryx-theme-rtpmn-chrome-5), var(--astryx-theme-rtpmn-chrome-1))",
+          "backgroundClip": "text",
+          "color": "transparent",
+          "WebkitTextFillColor": "transparent"
+        }
       }
     },
     "token": {

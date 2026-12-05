@@ -7,6 +7,9 @@
  *   <Text color="chrome">     gradient text (section labels)
  *   <Button variant="chrome"> chrome-filled button (main call to action)
  *   <Token color="chrome">    chrome-filled tag
+ *
+ * Hover: buttons and cards turn chrome, text-style links and tabs get chrome
+ * text, and the chrome button (already chrome) glows white instead.
  */
 import { defineTheme } from '@astryxdesign/core/theme'
 import { neutralTheme } from '@astryxdesign/theme-neutral'
@@ -19,6 +22,19 @@ const chromeText = `linear-gradient(110deg, ${v(1)}, ${v(2)}, ${v(3)}, ${v(4)}, 
 /** Chrome for filled shapes: always pale polished metal with a rainbow sheen, so dark text reads on it. */
 const chromeFill =
   'linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)'
+
+/** Chrome as gradient text, for hovers on text-style controls. */
+const chromeTextHover = {
+  backgroundImage: chromeText,
+  backgroundClip: "text",
+  color: "transparent",
+  // links set their own hover color; text-fill wins over it
+  WebkitTextFillColor: "transparent",
+}
+
+/** Soft white halo for the chrome button. Light pages get a silver one so it still shows. */
+const whiteGlow = "0 0 10px 2px rgb(255 255 255 / 0.8), 0 0 26px 6px rgb(255 255 255 / 0.35)"
+const silverGlow = "0 0 10px 2px rgb(161 161 170 / 0.7), 0 0 24px 6px rgb(161 161 170 / 0.3)"
 
 export const rtpmnTheme = defineTheme({
   name: 'rtpmn',
@@ -41,13 +57,49 @@ export const rtpmnTheme = defineTheme({
       },
     },
     button: {
+      base: {
+        transition: "background 0.25s, color 0.25s, box-shadow 0.25s",
+        ":hover": {
+          backgroundImage: chromeFill,
+          color: "#18181b",
+        },
+      },
       'variant:chrome': {
         backgroundImage: chromeFill,
         color: '#18181b',
         borderColor: '#a1a1aa',
         borderWidth: '1px',
         borderStyle: 'solid',
+        ":hover": {
+          backgroundImage: chromeFill,
+          color: "#18181b",
+          boxShadow: whiteGlow,
+        },
+        "@light": {
+          ":hover": { boxShadow: silverGlow },
+        },
       },
+    },
+    "clickable-card": {
+      base: {
+        transition: "box-shadow 0.25s, transform 0.25s",
+        ":hover": {
+          borderColor: "transparent",
+          backgroundImage: `linear-gradient(var(--color-background-card), var(--color-background-card)), ${chromeFill}`,
+          backgroundOrigin: "border-box",
+          backgroundClip: "padding-box, border-box",
+          boxShadow: "0 0 18px -4px rgb(165 180 252 / 0.55)",
+        },
+      },
+    },
+    "top-nav-item": {
+      base: { ":hover": chromeTextHover },
+    },
+    tab: {
+      base: { ":hover": chromeTextHover },
+    },
+    link: {
+      base: { ":hover": chromeTextHover },
     },
     token: {
       'color:chrome': {
