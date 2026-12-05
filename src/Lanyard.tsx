@@ -105,6 +105,11 @@ function useStrapTexture(text: string, monogram: string) {
   return texture
 }
 
+/** A point 1 mm beyond `end`, continuing the line from `before`. */
+function extendLine(end: THREE.Vector3, before: THREE.Vector3) {
+  return end.clone().add(end.clone().sub(before).setLength(0.001))
+}
+
 // ─── Physics band + card ────────────────────────────────────────────────────
 
 const segmentProps: RigidBodyProps = {
@@ -135,6 +140,7 @@ function Band({
   const ang = useMemo(() => new THREE.Vector3(), [])
   const rot = useMemo(() => new THREE.Vector3(), [])
   const dir = useMemo(() => new THREE.Vector3(), [])
+  const trim = useMemo(() => new THREE.Vector3(), [])
 
   const { size } = useThree()
   const cardTexture = useCardTexture(name, role, photo)
@@ -195,11 +201,23 @@ function Band({
 
     const p3 = j3.current.translation()
     const p0 = fixed.current.translation()
+    // End the strap at the top of the clip ring rather than its centre, so the
+    // ribbon does not fold over the ring.
     curve.points[0].set(p3.x, p3.y, p3.z)
+    trim.copy(j2.current.lerped!).sub(curve.points[0])
+    if (trim.lengthSq() > 1e-6) curve.points[0].addScaledVector(trim.normalize(), 0.08)
     curve.points[1].copy(j2.current.lerped!)
     curve.points[2].copy(j1.current.lerped!)
     curve.points[3].set(p0.x, p0.y, p0.z)
-    const points = curve.getPoints(32)
+    // Evenly spaced points: no bunched-up tiny segments at the ends, which made
+    // the ribbon pinch and look twisted.
+    const points = curve.getSpacedPoints(40)
+    // meshline gets the width wrong on a line's first and last point, which
+    // pinched the strap end into a point. Add a tiny extension at each end so
+    // the real ends are ordinary middle points and keep their full width.
+    const n = points.length
+    points.unshift(extendLine(points[0], points[1]))
+    points.push(extendLine(points[n - 1], points[n - 2]))
     // Skip a frame rather than hand the strap invalid points (a NaN here
     // breaks its bounds and the strap stops drawing).
     if (points.every(p => Number.isFinite(p.x + p.y + p.z))) {
@@ -296,7 +314,7 @@ function Band({
           resolution={new THREE.Vector2(size.width, size.height)}
           useMap={1}
           map={strapTexture}
-          repeat={new THREE.Vector2(-3, 1)}
+          repeat={new THREE.Vector2(-1.2, 1)}
           lineWidth={1}
         />
       </mesh>
