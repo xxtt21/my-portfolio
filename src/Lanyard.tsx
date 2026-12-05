@@ -22,12 +22,28 @@ import {
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline'
 import { CARD_H, CARD_W, LOGO_SRC, MARK_SRC, chrome, drawCardFace, drawMark, useImage } from './badgeArt'
 
-extend({ MeshLineGeometry, MeshLineMaterial })
+/**
+ * meshline's shader spots a line's first and last point with an exact ==
+ * between two positions computed in slightly different ways. Float rounding
+ * makes that test fail at random, so the strap end gets a garbage direction:
+ * it pinched to a point and flickered. Compare with a small tolerance instead.
+ */
+class StrapLineMaterial extends MeshLineMaterial {
+  constructor(parameters: ConstructorParameters<typeof MeshLineMaterial>[0]) {
+    super(parameters)
+    this.vertexShader = this.vertexShader
+      .replace('if (nextP == currentP)', 'if (distance(nextP, currentP) < 1e-5)')
+      .replace('else if (prevP == currentP)', 'else if (distance(prevP, currentP) < 1e-5)')
+  }
+}
+
+extend({ MeshLineGeometry, MeshLineMaterial, StrapLineMaterial })
 
 declare module '@react-three/fiber' {
   interface ThreeElements {
     meshLineGeometry: ThreeElement<typeof MeshLineGeometry>
     meshLineMaterial: ThreeElement<typeof MeshLineMaterial>
+    strapLineMaterial: ThreeElement<typeof StrapLineMaterial>
   }
 }
 
@@ -103,11 +119,6 @@ function useStrapTexture(text: string, monogram: string) {
 
   useEffect(() => () => texture.dispose(), [texture])
   return texture
-}
-
-/** A point 1 mm beyond `end`, continuing the line from `before`. */
-function extendLine(end: THREE.Vector3, before: THREE.Vector3) {
-  return end.clone().add(end.clone().sub(before).setLength(0.001))
 }
 
 // ─── Physics band + card ────────────────────────────────────────────────────
@@ -212,12 +223,6 @@ function Band({
     // Evenly spaced points: no bunched-up tiny segments at the ends, which made
     // the ribbon pinch and look twisted.
     const points = curve.getSpacedPoints(40)
-    // meshline gets the width wrong on a line's first and last point, which
-    // pinched the strap end into a point. Add a tiny extension at each end so
-    // the real ends are ordinary middle points and keep their full width.
-    const n = points.length
-    points.unshift(extendLine(points[0], points[1]))
-    points.push(extendLine(points[n - 1], points[n - 2]))
     // Skip a frame rather than hand the strap invalid points (a NaN here
     // breaks its bounds and the strap stops drawing).
     if (points.every(p => Number.isFinite(p.x + p.y + p.z))) {
@@ -305,12 +310,15 @@ function Band({
 
       {/* strap */}
       {/* The strap moves every frame, so its bounds go stale: never cull it. */}
-      <mesh ref={band} frustumCulled={false}>
+      {/* Drawn first and never writes depth, so the clip and ring always sit on
+          top of the strap end instead of swapping order from frame to frame. */}
+      <mesh ref={band} frustumCulled={false} renderOrder={-1}>
         <meshLineGeometry />
-        <meshLineMaterial
+        <strapLineMaterial
           args={[{ resolution: new THREE.Vector2(size.width, size.height) }]}
           color="white"
           depthTest={false}
+          depthWrite={false}
           resolution={new THREE.Vector2(size.width, size.height)}
           useMap={1}
           map={strapTexture}
