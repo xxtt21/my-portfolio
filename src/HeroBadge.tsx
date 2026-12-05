@@ -59,7 +59,7 @@ export function HeroBadge({ name, role, photo, accent = '#dc2626' }: Props) {
     .join('')
     .slice(0, 2)
 
-  const height = isMobile ? 380 : 520
+  const height = isMobile ? 380 : 640
 
   const still = (
     <StaticBadge

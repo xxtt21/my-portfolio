@@ -313,7 +313,7 @@ export default function Lanyard({
 }: LanyardProps) {
   return (
     <Canvas
-      camera={{ position: [0, 0, 13], fov: 25 }}
+      camera={{ position: [0, 0, 10.5], fov: 25 }}
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}>
