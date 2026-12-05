@@ -12,6 +12,7 @@ import { Link } from '@astryxdesign/core/Link'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav'
+import { Banner } from '@astryxdesign/core/Banner'
 import { HeroBadge } from './HeroBadge'
 import {
   ArrowDownTrayIcon,
@@ -74,6 +75,12 @@ const PROJECTS: {
     codeUrl: '#',
   },
 ]
+
+/**
+ * Web3Forms delivers contact-form messages to PROFILE.email.
+ * This access key is meant to be public (it can only send to that inbox).
+ */
+const WEB3FORMS_ACCESS_KEY = 'fa63c06c-f0a7-42a2-b90b-03e007591b9a'
 
 const NAV = [
   { id: 'about', label: 'About' },
@@ -223,10 +230,36 @@ function Contact() {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
 
-  const send = () => {
-    const subject = encodeURIComponent(`Hello from ${name || 'your portfolio'}`)
-    const body = encodeURIComponent(`${message}\n\n${name}\n${email}`)
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  const canSend = name.trim() !== '' && isEmailValid && message.trim() !== ''
+
+  const send = async () => {
+    if (!canSend || status === 'sending') return
+    setStatus('sending')
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Portfolio message from ${name.trim()}`,
+          from_name: 'RTPMN Portfolio',
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data?.success) throw new Error(data?.message ?? 'Send failed')
+      setStatus('sent')
+      setName('')
+      setEmail('')
+      setMessage('')
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
@@ -235,8 +268,8 @@ function Contact() {
         <VStack gap={4}>
           <SectionTitle id="contact" eyebrow="CONTACT" title="Let's work together" />
           <Text color="secondary">
-            Have a project in mind or just want to say hi? Send me a message and I'll get back to
-            you soon.
+            Have a project in mind or just want to say hi? Send me a message here and it goes
+            straight to my inbox.
           </Text>
           <HStack gap={2} vAlign="center">
             <Icon icon={EnvelopeIcon} color="secondary" size="sm" />
@@ -245,6 +278,24 @@ function Contact() {
         </VStack>
         <Card padding={5}>
           <VStack gap={4}>
+            {status === 'sent' && (
+              <Banner
+                status="success"
+                title="Message sent"
+                description="Thanks! I'll get back to you soon."
+                isDismissable
+                onDismiss={() => setStatus('idle')}
+              />
+            )}
+            {status === 'error' && (
+              <Banner
+                status="error"
+                title="Couldn't send your message"
+                description={`Please try again, or email me at ${PROFILE.email}.`}
+                isDismissable
+                onDismiss={() => setStatus('idle')}
+              />
+            )}
             <TextInput label="Name" value={name} onChange={setName} autoComplete="name" />
             <TextInput
               label="Email"
@@ -258,7 +309,8 @@ function Contact() {
               label="Send message"
               variant="primary"
               onClick={send}
-              isDisabled={!message.trim()}
+              isLoading={status === 'sending'}
+              isDisabled={!canSend}
             />
           </VStack>
         </Card>
