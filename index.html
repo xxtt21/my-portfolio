@@ -6,9 +6,73 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RTPMN Portfolio</title>
+    <script>
+      // Skip the loading screen after the first visit in this tab, and for reduced motion.
+      try {
+        if (
+          sessionStorage.getItem('splash-seen') ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          document.documentElement.classList.add('no-splash')
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      /*
+       * Page background: the glow animation centred on black, scaled to fit.
+       * A tiny still frame shows first; the animated file (1.5 MB) is only
+       * requested once the page has loaded (main.tsx adds .bg-ready).
+       * Phones and reduced motion keep the still frame.
+       */
+      body {
+        background: #000 url(/bg-still.webp) center / contain no-repeat fixed;
+      }
+      html.bg-ready body {
+        background-image: url(/bg.webp), url(/bg-still.webp);
+      }
+      @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+        html.bg-ready body {
+          background-image: url(/bg-still.webp);
+        }
+      }
+      /* Tint over the background so text stays readable in both modes. */
+      #root {
+        height: 100dvh;
+        background: rgb(0 0 0 / 0.5);
+        transition: background-color 0.3s;
+      }
+      html[data-theme='light'] #root {
+        background: rgb(255 255 255 / 0.86);
+      }
+
+      /* Loading screen, in plain HTML so it shows before any JavaScript runs. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        background: #000;
+        transition: opacity 0.6s ease;
+      }
+      #splash img {
+        width: min(60vmin, 400px);
+        height: auto;
+      }
+      #splash.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      html.no-splash #splash {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="root" style="height: 100dvh"></div>
+    <div id="splash" aria-hidden="true">
+      <img src="/loading.webp" alt="" width="400" height="400" fetchpriority="high" />
+    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

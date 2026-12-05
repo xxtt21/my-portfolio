@@ -340,7 +340,7 @@ function Footer() {
 export function Portfolio({ mode, onToggleMode }: { mode: 'light' | 'dark'; onToggleMode: () => void }) {
   const isDark = mode === 'dark'
   return (
-    <Section variant="section" padding={0} height="100%">
+    <Section variant="transparent" padding={0} height="100%">
     <Layout
       height="fill"
       contentWidth={1200}
