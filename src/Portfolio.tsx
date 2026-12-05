@@ -38,8 +38,8 @@ const PROFILE = {
 }
 
 const ABOUT = [
-  'Write a short introduction here: who you are, what you do, and what kind of work you enjoy most.',
-  'Add a second paragraph about your background, education, or what you are learning right now.',
+  "I'm studying Computer Animation and Multimedia at Phranakhon Rajabhat University, working across graphic design, motion graphics and video.",
+  "I design in Photoshop and Illustrator, animate in After Effects and edit in Premiere Pro. Right now I'm learning 3D with Cinema 4D and Blender, and I'm open to freelance projects.",
 ]
 
 const SKILLS: { group: string; items: string[] }[] = [
