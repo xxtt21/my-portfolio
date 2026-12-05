@@ -20,7 +20,7 @@ import {
   type RigidBodyProps,
 } from '@react-three/rapier'
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline'
-import { CARD_H, CARD_W, drawCardFace, useImage } from './badgeArt'
+import { CARD_H, CARD_W, LOGO_SRC, MARK_SRC, drawCardFace, drawMark, useImage } from './badgeArt'
 
 extend({ MeshLineGeometry, MeshLineMaterial })
 
@@ -50,22 +50,24 @@ export type LanyardProps = {
 
 function useCardTexture(name: string, role: string, accent: string, photo?: string) {
   const img = useImage(photo)
+  const logo = useImage(LOGO_SRC)
   const texture = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = CARD_W
     c.height = CARD_H
-    drawCardFace(c.getContext('2d')!, { name, role, accent }, img)
+    drawCardFace(c.getContext('2d')!, { name, role, accent }, img, logo)
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 16
     return tex
-  }, [name, role, accent, img])
+  }, [name, role, accent, img, logo])
 
   useEffect(() => () => texture.dispose(), [texture])
   return texture
 }
 
 function useStrapTexture(text: string, monogram: string, accent: string) {
+  const mark = useImage(MARK_SRC)
   const texture = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = 1024
@@ -80,17 +82,10 @@ function useStrapTexture(text: string, monogram: string, accent: string) {
     ctx.fillRect(0, 0, c.width, 5)
     ctx.fillRect(0, c.height - 5, c.width, 5)
 
-    // logo mark: white circle with initials, then the name
+    // logo mark ("a" in a dark disc), then the name
     const drawLogo = (x: number) => {
-      ctx.fillStyle = '#ffffff'
-      ctx.beginPath()
-      ctx.arc(x + 22, mid, 20, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = accent
-      ctx.font = '900 20px system-ui, sans-serif'
-      ctx.textAlign = 'center'
+      drawMark(ctx, mark, x + 22, mid, 24, monogram)
       ctx.textBaseline = 'middle'
-      ctx.fillText(monogram.toUpperCase(), x + 22, mid + 1)
       ctx.fillStyle = '#ffffff'
       ctx.font = '800 26px system-ui, sans-serif'
       ctx.textAlign = 'left'
@@ -104,7 +99,7 @@ function useStrapTexture(text: string, monogram: string, accent: string) {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping
     tex.anisotropy = 16
     return tex
-  }, [text, monogram, accent])
+  }, [text, monogram, accent, mark])
 
   useEffect(() => () => texture.dispose(), [texture])
   return texture

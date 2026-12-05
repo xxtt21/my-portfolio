@@ -5,7 +5,16 @@
  */
 import { useMemo } from 'react'
 import { HStack } from '@astryxdesign/core/Layout'
-import { CARD_H, CARD_W, drawCardFace, useImage, type BadgeArt } from './badgeArt'
+import {
+  CARD_H,
+  CARD_W,
+  LOGO_SRC,
+  MARK_SRC,
+  drawCardFace,
+  drawMark,
+  useImage,
+  type BadgeArt,
+} from './badgeArt'
 
 type Props = BadgeArt & {
   photo?: string
@@ -21,6 +30,8 @@ const H = STRAP_H + CLIP_H + CARD_H + 60
 
 export function StaticBadge({ name, role, accent, photo, monogram, height }: Props) {
   const img = useImage(photo)
+  const logo = useImage(LOGO_SRC)
+  const mark = useImage(MARK_SRC)
 
   const src = useMemo(() => {
     const c = document.createElement('canvas')
@@ -37,15 +48,7 @@ export function StaticBadge({ name, role, accent, photo, monogram, height }: Pro
     ctx.fillRect(cx - sw / 2, 0, 6, STRAP_H)
     ctx.fillRect(cx + sw / 2 - 6, 0, 6, STRAP_H)
     // logo mark on the strap
-    ctx.fillStyle = '#ffffff'
-    ctx.beginPath()
-    ctx.arc(cx, STRAP_H - 70, 24, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = accent
-    ctx.font = '900 22px system-ui, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(monogram.toUpperCase(), cx, STRAP_H - 69)
+    drawMark(ctx, mark, cx, STRAP_H - 80, 32, monogram)
 
     // metal clip
     ctx.fillStyle = '#d4d4d8'
@@ -74,11 +77,11 @@ export function StaticBadge({ name, role, accent, photo, monogram, height }: Pro
     ctx.translate(x, y)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
-    drawCardFace(ctx, { name, role, accent }, img)
+    drawCardFace(ctx, { name, role, accent }, img, logo)
     ctx.restore()
 
     return c.toDataURL('image/png')
-  }, [name, role, accent, monogram, img])
+  }, [name, role, accent, monogram, img, logo, mark])
 
   return (
     <HStack justify="center" height="100%">

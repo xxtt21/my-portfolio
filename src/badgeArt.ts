@@ -55,11 +55,67 @@ export function useImage(src?: string) {
   return img
 }
 
+/** Logo files in public/: the wordmark for large spots, the "a" mark for small ones. */
+export const LOGO_SRC = '/logo.webp'
+export const MARK_SRC = '/logo-mark.webp'
+
+/** Draws an image centred inside a box, keeping its proportions (like object-fit: contain). */
+function drawContain(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  align: 'left' | 'center' = 'center',
+) {
+  const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight)
+  const dw = img.naturalWidth * scale
+  const dh = img.naturalHeight * scale
+  const dx = align === 'left' ? x : x + (w - dw) / 2
+  ctx.drawImage(img, dx, y + (h - dh) / 2, dw, dh)
+}
+
+/**
+ * The small round logo used on the strap: a dark disc holding the "a" mark.
+ * Falls back to the initials until the mark image has loaded.
+ */
+export function drawMark(
+  ctx: CanvasRenderingContext2D,
+  mark: HTMLImageElement | null,
+  cx: number,
+  cy: number,
+  r: number,
+  monogram: string,
+) {
+  ctx.save()
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#18181b'
+  ctx.beginPath()
+  ctx.arc(cx, cy, r - 2, 0, Math.PI * 2)
+  ctx.fill()
+  if (mark) {
+    const s = (r - 2) * 1.5
+    drawContain(ctx, mark, cx - s / 2, cy - s / 2, s, s)
+  } else {
+    ctx.fillStyle = '#fafafa'
+    ctx.font = `900 ${Math.round(r)}px system-ui, sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(monogram.toUpperCase(), cx, cy + 1)
+  }
+  ctx.restore()
+}
+
 /** Draws the card face into a CARD_W x CARD_H area starting at the current origin. */
 export function drawCardFace(
   ctx: CanvasRenderingContext2D,
   { name, role, accent }: BadgeArt,
   img: HTMLImageElement | null,
+  logo: HTMLImageElement | null = null,
 ) {
   const w = CARD_W
   const h = CARD_H
@@ -131,10 +187,20 @@ export function drawCardFace(
   ctx.font = '700 34px system-ui, sans-serif'
   ctx.fillText(role.toUpperCase(), pad, roleY)
 
-  // footer
+  // footer: RTPMN wordmark on the left, year on the right
   ctx.fillStyle = '#3f3f46'
-  ctx.fillRect(pad, h - 70, w - pad * 2, 2)
+  ctx.fillRect(pad, h - 80, w - pad * 2, 2)
   ctx.fillStyle = '#71717a'
   ctx.font = '500 22px ui-monospace, monospace'
-  ctx.fillText(`PORTFOLIO · ${new Date().getFullYear()}`, pad, h - 34)
+  ctx.textBaseline = 'middle'
+  if (logo) {
+    drawContain(ctx, logo, pad, h - 66, 200, 52, 'left')
+    ctx.textAlign = 'right'
+    ctx.fillText(String(new Date().getFullYear()), w - pad, h - 40)
+  } else {
+    ctx.textAlign = 'left'
+    ctx.fillText(`PORTFOLIO · ${new Date().getFullYear()}`, pad, h - 40)
+  }
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
 }

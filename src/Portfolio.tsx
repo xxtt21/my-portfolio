@@ -313,9 +313,12 @@ function Footer() {
   return (
     <Section variant="transparent" paddingBlock={6} paddingInline={6} dividers={['top']}>
       <HStack gap={4} vAlign="center" justify="between" wrap="wrap">
-        <Text type="supporting" color="secondary">
-          © {new Date().getFullYear()} {PROFILE.name}. Built with Astryx.
-        </Text>
+        <HStack gap={2} vAlign="center">
+          <img src="/logo-mark.webp" alt="" height={28} width={28} />
+          <Text type="supporting" color="secondary">
+            © {new Date().getFullYear()} {PROFILE.name}. Built with Astryx.
+          </Text>
+        </HStack>
         <HStack gap={4}>
           <Link href={PROFILE.githubUrl} isExternalLink type="supporting" color="secondary">
             GitHub
@@ -345,8 +348,8 @@ export function Portfolio({ mode, onToggleMode }: { mode: 'light' | 'dark'; onTo
         <LayoutHeader hasDivider>
           <TopNav
             heading={
-              <Link href="#top" color="primary" weight="bold">
-                {PROFILE.name}
+              <Link href="#top" aria-label="RTPMN — back to top">
+                <img src="/logo.webp" alt="RTPMN" height={36} width={125} />
               </Link>
             }
             endContent={
