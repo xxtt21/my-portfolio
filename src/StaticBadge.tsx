@@ -10,6 +10,7 @@ import {
   CARD_W,
   LOGO_SRC,
   MARK_SRC,
+  chrome,
   drawCardFace,
   drawMark,
   useImage,
@@ -28,7 +29,7 @@ const STRAP_H = 300
 const CLIP_H = 56
 const H = STRAP_H + CLIP_H + CARD_H + 60
 
-export function StaticBadge({ name, role, accent, photo, monogram, height }: Props) {
+export function StaticBadge({ name, role, photo, monogram, height }: Props) {
   const img = useImage(photo)
   const logo = useImage(LOGO_SRC)
   const mark = useImage(MARK_SRC)
@@ -42,7 +43,7 @@ export function StaticBadge({ name, role, accent, photo, monogram, height }: Pro
 
     // strap
     const sw = 72
-    ctx.fillStyle = accent
+    ctx.fillStyle = chrome(ctx, 0, 0, 0, STRAP_H)
     ctx.fillRect(cx - sw / 2, 0, sw, STRAP_H)
     ctx.fillStyle = '#00000040'
     ctx.fillRect(cx - sw / 2, 0, 6, STRAP_H)
@@ -77,11 +78,11 @@ export function StaticBadge({ name, role, accent, photo, monogram, height }: Pro
     ctx.translate(x, y)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
-    drawCardFace(ctx, { name, role, accent }, img, logo)
+    drawCardFace(ctx, { name, role }, img, logo)
     ctx.restore()
 
     return c.toDataURL('image/png')
-  }, [name, role, accent, monogram, img, logo, mark])
+  }, [name, role, monogram, img, logo, mark])
 
   return (
     <HStack justify="center" height="100%">

@@ -96,7 +96,7 @@ const NAV = [
 function SectionTitle({ id, eyebrow, title }: { id: string; eyebrow: string; title: string }) {
   return (
     <VStack gap={1}>
-      <Text type="supporting" color="accent" weight="semibold" id={id}>
+      <Text type="supporting" color="chrome" weight="semibold" id={id}>
         {eyebrow}
       </Text>
       <Heading level={2}>
@@ -113,7 +113,7 @@ function Hero() {
         {/* Left: intro + actions */}
         <VStack gap={6}>
           <VStack gap={3}>
-            <Text type="supporting" color="secondary" weight="semibold">
+            <Text type="supporting" color="chrome" weight="semibold">
               {PROFILE.role.toUpperCase()}
             </Text>
             <Heading level={1} type="display-1">
@@ -127,7 +127,7 @@ function Hero() {
           <HStack gap={3} wrap="wrap">
             <Button
               label="Download CV"
-              variant="primary"
+              variant="chrome"
               size="lg"
               icon={<Icon icon={ArrowDownTrayIcon} />}
               href={PROFILE.cvUrl}
@@ -160,7 +160,7 @@ function Hero() {
         </VStack>
 
         {/* Right: badge (3D on desktop, still image on phones / reduced motion) */}
-        <HeroBadge name="RATTAPHUM MANOCH" role="FREELANCE" photo="/me.jpg" accent="#dc2626" />
+        <HeroBadge name="RATTAPHUM MANOCH" role="FREELANCE" photo="/me.jpg" />
       </Grid>
     </Section>
   )
@@ -235,7 +235,7 @@ function Projects() {
                 </VStack>
                 <HStack gap={2} wrap="wrap">
                   {project.tech.map(t => (
-                    <Token key={t} label={t} size="sm" color="blue" />
+                    <Token key={t} label={t} size="sm" color="chrome" />
                   ))}
                 </HStack>
                 <HStack gap={2}>

@@ -11,7 +11,31 @@ export const CARD_H = 900
 export type BadgeArt = {
   name: string
   role: string
-  accent: string
+}
+
+/** Iridescent chrome stops, matching the site theme's chrome fill. */
+const CHROME_STOPS: [number, string][] = [
+  [0, '#f4f4f5'],
+  [0.14, '#d4d4d8'],
+  [0.28, '#c7d2fe'],
+  [0.42, '#a5f3fc'],
+  [0.56, '#fbcfe8'],
+  [0.7, '#fde68a'],
+  [0.84, '#e4e4e7'],
+  [1, '#fafafa'],
+]
+
+/** A chrome gradient running from (x0, y0) to (x1, y1). */
+export function chrome(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1)
+  for (const [at, color] of CHROME_STOPS) g.addColorStop(at, color)
+  return g
 }
 
 /** Draws an image into a rounded box, cropped to fill it (like object-fit: cover). */
@@ -113,7 +137,7 @@ export function drawMark(
 /** Draws the card face into a CARD_W x CARD_H area starting at the current origin. */
 export function drawCardFace(
   ctx: CanvasRenderingContext2D,
-  { name, role, accent }: BadgeArt,
+  { name, role }: BadgeArt,
   img: HTMLImageElement | null,
   logo: HTMLImageElement | null = null,
 ) {
@@ -128,8 +152,8 @@ export function drawCardFace(
   ctx.fillStyle = g
   ctx.fillRect(0, 0, w, h)
 
-  // accent bar at the top
-  ctx.fillStyle = accent
+  // chrome bar at the top
+  ctx.fillStyle = chrome(ctx, 0, 0, w, 0)
   ctx.fillRect(0, 0, w, 18)
 
   // clip slot
@@ -183,7 +207,7 @@ export function drawCardFace(
 
   // role
   const roleY = nameTop + (lines.length - 1) * (size + 6) + 56
-  ctx.fillStyle = accent
+  ctx.fillStyle = chrome(ctx, pad, 0, pad + 320, 0)
   ctx.font = '700 34px system-ui, sans-serif'
   ctx.fillText(role.toUpperCase(), pad, roleY)
 

@@ -44,10 +44,9 @@ type Props = {
   name: string
   role: string
   photo?: string
-  accent?: string
 }
 
-export function HeroBadge({ name, role, photo, accent = '#dc2626' }: Props) {
+export function HeroBadge({ name, role, photo }: Props) {
   const isMobile = useMediaQuery(MOBILE_QUERY)
   const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   const canUse3D = !isMobile && !prefersReducedMotion
@@ -65,7 +64,6 @@ export function HeroBadge({ name, role, photo, accent = '#dc2626' }: Props) {
     <StaticBadge
       name={name}
       role={role}
-      accent={accent}
       photo={photo}
       monogram={monogram}
       height={height}
@@ -76,7 +74,7 @@ export function HeroBadge({ name, role, photo, accent = '#dc2626' }: Props) {
     <Card variant="transparent" padding={0} height={height}>
       {canUse3D && isIdle ? (
         <Suspense fallback={still}>
-          <Lanyard name={name} role={role} photo={photo} monogram={monogram} accent={accent} />
+          <Lanyard name={name} role={role} photo={photo} monogram={monogram} />
         </Suspense>
       ) : (
         still

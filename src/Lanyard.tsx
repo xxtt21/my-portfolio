@@ -20,7 +20,7 @@ import {
   type RigidBodyProps,
 } from '@react-three/rapier'
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline'
-import { CARD_H, CARD_W, LOGO_SRC, MARK_SRC, drawCardFace, drawMark, useImage } from './badgeArt'
+import { CARD_H, CARD_W, LOGO_SRC, MARK_SRC, chrome, drawCardFace, drawMark, useImage } from './badgeArt'
 
 extend({ MeshLineGeometry, MeshLineMaterial })
 
@@ -42,31 +42,29 @@ export type LanyardProps = {
   monogram?: string
   /** Text repeated on the strap. */
   strapText?: string
-  /** Main color of the card and strap. */
-  accent?: string
 }
 
 // ─── Textures drawn on a 2D canvas ──────────────────────────────────────────
 
-function useCardTexture(name: string, role: string, accent: string, photo?: string) {
+function useCardTexture(name: string, role: string, photo?: string) {
   const img = useImage(photo)
   const logo = useImage(LOGO_SRC)
   const texture = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = CARD_W
     c.height = CARD_H
-    drawCardFace(c.getContext('2d')!, { name, role, accent }, img, logo)
+    drawCardFace(c.getContext('2d')!, { name, role }, img, logo)
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 16
     return tex
-  }, [name, role, accent, img, logo])
+  }, [name, role, img, logo])
 
   useEffect(() => () => texture.dispose(), [texture])
   return texture
 }
 
-function useStrapTexture(text: string, monogram: string, accent: string) {
+function useStrapTexture(text: string, monogram: string) {
   const mark = useImage(MARK_SRC)
   const texture = useMemo(() => {
     const c = document.createElement('canvas')
@@ -75,9 +73,11 @@ function useStrapTexture(text: string, monogram: string, accent: string) {
     const ctx = c.getContext('2d')!
     const mid = c.height / 2
 
-    // red strap with darker woven edges
-    ctx.fillStyle = accent
-    ctx.fillRect(0, 0, c.width, c.height)
+    // iridescent chrome strap with darker woven edges
+    ctx.fillStyle = chrome(ctx, 0, 0, c.width / 2, 0)
+    ctx.fillRect(0, 0, c.width / 2, c.height)
+    ctx.fillStyle = chrome(ctx, c.width / 2, 0, c.width, 0)
+    ctx.fillRect(c.width / 2, 0, c.width / 2, c.height)
     ctx.fillStyle = '#00000040'
     ctx.fillRect(0, 0, c.width, 5)
     ctx.fillRect(0, c.height - 5, c.width, 5)
@@ -86,7 +86,7 @@ function useStrapTexture(text: string, monogram: string, accent: string) {
     const drawLogo = (x: number) => {
       drawMark(ctx, mark, x + 22, mid, 24, monogram)
       ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = '#18181b'
       ctx.font = '800 26px system-ui, sans-serif'
       ctx.textAlign = 'left'
       ctx.fillText(text.toUpperCase(), x + 54, mid + 1)
@@ -99,7 +99,7 @@ function useStrapTexture(text: string, monogram: string, accent: string) {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping
     tex.anisotropy = 16
     return tex
-  }, [text, monogram, accent, mark])
+  }, [text, monogram, mark])
 
   useEffect(() => () => texture.dispose(), [texture])
   return texture
@@ -121,7 +121,6 @@ function Band({
   photo,
   monogram,
   strapText,
-  accent,
   maxSpeed = 50,
   minSpeed = 10,
 }: Required<LanyardProps> & { maxSpeed?: number; minSpeed?: number }) {
@@ -138,8 +137,8 @@ function Band({
   const dir = useMemo(() => new THREE.Vector3(), [])
 
   const { size } = useThree()
-  const cardTexture = useCardTexture(name, role, accent, photo)
-  const strapTexture = useStrapTexture(strapText, monogram, accent)
+  const cardTexture = useCardTexture(name, role, photo)
+  const strapTexture = useStrapTexture(strapText, monogram)
 
   const [curve] = useState(() => {
     const c = new THREE.CatmullRomCurve3([
@@ -304,7 +303,6 @@ export default function Lanyard({
     .join('')
     .slice(0, 2),
   strapText = name,
-  accent = '#dc2626',
 }: LanyardProps) {
   return (
     <Canvas
@@ -320,7 +318,6 @@ export default function Lanyard({
           photo={photo}
           monogram={monogram}
           strapText={strapText}
-          accent={accent}
         />
       </Physics>
       {/* Procedural studio lighting for reflections; no HDR file download. */}
