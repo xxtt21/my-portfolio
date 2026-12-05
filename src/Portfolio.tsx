@@ -52,6 +52,7 @@ const STATS = [
 const SKILLS: { group: string; items: string[] }[] = [
   { group: 'Design', items: ['Photoshop', 'Illustrator'] },
   { group: 'Motion & Video', items: ['After Effects', 'Premiere Pro'] },
+  { group: '3D (Beginner)', items: ['Maxon Cinema 4D', 'Blender'] },
 ]
 
 const PROJECTS: {
