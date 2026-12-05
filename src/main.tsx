@@ -4,6 +4,7 @@ import '@astryxdesign/core/reset.css'
 import '@astryxdesign/core/astryx.css'
 import App from './App.tsx'
 import { startSplash } from './splash'
+import { startScrollStar } from './scrollStar'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,3 +13,4 @@ createRoot(document.getElementById('root')!).render(
 )
 
 startSplash()
+startScrollStar()
