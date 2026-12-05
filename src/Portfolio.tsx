@@ -7,7 +7,6 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Card } from '@astryxdesign/core/Card'
 import { Section } from '@astryxdesign/core/Section'
-import { Divider } from '@astryxdesign/core/Divider'
 import { Token } from '@astryxdesign/core/Token'
 import { Link } from '@astryxdesign/core/Link'
 import { TextInput } from '@astryxdesign/core/TextInput'
@@ -41,12 +40,6 @@ const PROFILE = {
 const ABOUT = [
   'Write a short introduction here: who you are, what you do, and what kind of work you enjoy most.',
   'Add a second paragraph about your background, education, or what you are learning right now.',
-]
-
-const STATS = [
-  { value: '3+', label: 'Years experience' },
-  { value: '20+', label: 'Projects shipped' },
-  { value: '10+', label: 'Happy clients' },
 ]
 
 const SKILLS: { group: string; items: string[] }[] = [
@@ -169,31 +162,14 @@ function Hero() {
 function About() {
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6} dividers={['top']}>
-      <Grid columns={{ minWidth: 320, max: 2, repeat: 'fit' }} gap={8}>
-        <VStack gap={4}>
-          <SectionTitle id="about" eyebrow="ABOUT ME" title="A little about me" />
-          {ABOUT.map(p => (
-            <Text key={p} as="p" color="secondary">
-              {p}
-            </Text>
-          ))}
-        </VStack>
-        <VStack gap={4} vAlign="end">
-          <Divider />
-          <HStack gap={8} wrap="wrap">
-            {STATS.map(s => (
-              <VStack key={s.label} gap={0}>
-                <Text type="display-3" weight="bold">
-                  {s.value}
-                </Text>
-                <Text type="supporting" color="secondary">
-                  {s.label}
-                </Text>
-              </VStack>
-            ))}
-          </HStack>
-        </VStack>
-      </Grid>
+      <VStack gap={4}>
+        <SectionTitle id="about" eyebrow="ABOUT ME" title="A little about me" />
+        {ABOUT.map(p => (
+          <Text key={p} as="p" color="secondary">
+            {p}
+          </Text>
+        ))}
+      </VStack>
     </Section>
   )
 }
