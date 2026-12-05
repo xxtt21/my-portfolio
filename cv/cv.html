@@ -1,0 +1,186 @@
+<!doctype html>
+<!--
+  Source for public/Rattaphum-Manoch-CV.pdf (the site's Download CV button).
+  After editing, regenerate the PDF from the my-site folder with:  npm run cv
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Rattaphum Manoch — CV</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #18181b;
+    background: #fff;
+    font-size: 9.6pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .chrome-bar {
+    height: 5mm;
+    background: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+  }
+  .page { display: grid; grid-template-columns: 68mm 1fr; height: 292mm; }
+
+  /* Left column: dark */
+  .side {
+    background: #18181b;
+    color: #e4e4e7;
+    padding: 12mm 8mm 10mm;
+    display: flex;
+    flex-direction: column;
+    gap: 8mm;
+  }
+  .photo {
+    width: 40mm; height: 40mm; border-radius: 50%;
+    object-fit: cover; align-self: center;
+    border: 1.2mm solid transparent;
+    background:
+      linear-gradient(#18181b, #18181b) padding-box,
+      linear-gradient(135deg, #a5b4fc, #67e8f9, #f9a8d4, #fcd34d) border-box;
+  }
+  .side h2 {
+    font-size: 8pt; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 700; margin-bottom: 2.5mm;
+    background: linear-gradient(90deg, #a5b4fc, #67e8f9, #f9a8d4, #fcd34d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    width: fit-content;
+  }
+  .side ul { list-style: none; display: flex; flex-direction: column; gap: 1.6mm; }
+  .side li { color: #d4d4d8; }
+  .side .label { display: block; font-size: 7.5pt; color: #a1a1aa; }
+  .group { margin-bottom: 3mm; }
+  .group-name { font-weight: 600; color: #fafafa; margin-bottom: 1.2mm; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.4mm; }
+  .chip {
+    font-size: 7.8pt; padding: 0.6mm 2.4mm; border-radius: 99px;
+    border: 0.25mm solid #52525b; color: #e4e4e7;
+  }
+  .side-logo { margin-top: auto; width: 34mm; opacity: 0.9; align-self: center; }
+
+  /* Right column */
+  .main { padding: 13mm 12mm 10mm 11mm; display: flex; flex-direction: column; gap: 6.5mm; }
+  .handle {
+    font-size: 9pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    background: linear-gradient(90deg, #5b4fc4, #0e7490, #be185d, #8a5a00);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    width: fit-content;
+  }
+  h1 { font-size: 26pt; line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; margin-top: 1mm; }
+  .role { font-size: 11pt; color: #52525b; margin-top: 1.5mm; }
+  .main h2 {
+    font-size: 9pt; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700;
+    padding-bottom: 1.6mm; margin-bottom: 3mm;
+    border-bottom: 0.4mm solid;
+    border-image: linear-gradient(90deg, #a5b4fc, #67e8f9, #f9a8d4, #fcd34d, transparent) 1;
+  }
+  p + p { margin-top: 2mm; }
+  .muted { color: #52525b; }
+  .edu-title { font-weight: 700; font-size: 10.5pt; }
+  .works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .work img {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.5mm;
+    background: #3d3d3d; display: block;
+  }
+  .work img.contain { object-fit: contain; }
+  .work .t { font-size: 7.6pt; font-weight: 600; margin-top: 1mm; line-height: 1.3; }
+  .work .c { font-size: 7pt; color: #71717a; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; margin-top: 3.5mm; font-size: 8.6pt; }
+  .cats b { font-weight: 600; }
+  .footer { margin-top: auto; font-size: 8pt; color: #71717a; }
+  .footer a { color: #18181b; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="chrome-bar"></div>
+  <div class="page">
+    <aside class="side">
+      <img class="photo" src="../public/me.jpg" alt="Rattaphum Manoch" />
+
+      <section>
+        <h2>Contact</h2>
+        <ul>
+          <li><span class="label">Email</span>rtpmn21@gmail.com</li>
+          <li><span class="label">Portfolio</span>rtpmn21.vercel.app</li>
+          <li><span class="label">Location</span>Bangkok, Thailand</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <div class="group">
+          <div class="group-name">Design</div>
+          <div class="chips"><span class="chip">Photoshop</span><span class="chip">Illustrator</span></div>
+        </div>
+        <div class="group">
+          <div class="group-name">Motion &amp; Video</div>
+          <div class="chips"><span class="chip">After Effects</span><span class="chip">Premiere Pro</span></div>
+        </div>
+        <div class="group">
+          <div class="group-name">3D (Beginner)</div>
+          <div class="chips"><span class="chip">Maxon Cinema 4D</span><span class="chip">Blender</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What I do</h2>
+        <ul>
+          <li>Logo &amp; brand identity</li>
+          <li>Posters &amp; social media ads</li>
+          <li>Apparel &amp; streetwear graphics</li>
+          <li>Motion graphics &amp; video editing</li>
+          <li>3D modelling</li>
+        </ul>
+      </section>
+
+      <img class="side-logo" src="../public/logo.webp" alt="RTPMN" />
+    </aside>
+
+    <main class="main">
+      <header>
+        <div class="handle">xxtt</div>
+        <h1>Rattaphum Manoch</h1>
+        <div class="role">Multimedia &amp; Motion Designer</div>
+      </header>
+
+      <section>
+        <h2>Profile</h2>
+        <p>Multimedia and motion designer. I create graphics, animation and video that make ideas easy to see and remember, and I am now taking my work into 3D.</p>
+        <p class="muted">I design in Photoshop and Illustrator, animate in After Effects and edit in Premiere Pro. Right now I'm learning 3D with Cinema 4D and Blender.</p>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="edu-title">Phranakhon Rajabhat University</div>
+        <div>Computer Animation and Multimedia <span class="muted">· Currently studying</span></div>
+      </section>
+
+      <section>
+        <h2>Selected work</h2>
+        <div class="works">
+          <div class="work"><img class="contain" src="../public/works/tiang-wan-logo-thumb.webp" alt="" /><div class="t">Tiang Wan — Logo</div><div class="c">Branding</div></div>
+          <div class="work"><img src="../public/works/tiang-wan-brand-board-thumb.webp" alt="" /><div class="t">Tiang Wan — Brand board</div><div class="c">Branding</div></div>
+          <div class="work"><img src="../public/works/bear-milk-thumb.webp" alt="" /><div class="t">Bear Milk — Poster</div><div class="c">Posters &amp; Ads</div></div>
+          <div class="work"><img src="../public/works/tiang-wan-promo-thumb.webp" alt="" /><div class="t">Tiang Wan — Promotion</div><div class="c">Posters &amp; Ads</div></div>
+          <div class="work"><img src="../public/works/council-authority-thumb.webp" alt="" /><div class="t">Council Authority</div><div class="c">Apparel &amp; Graphics</div></div>
+          <div class="work"><img src="../public/works/twenty-nine-hoodie-back-thumb.webp" alt="" /><div class="t">Twenty Nine — Hoodie</div><div class="c">Apparel &amp; Graphics</div></div>
+          <div class="work"><img src="../public/works/zeta-polo-back-thumb.webp" alt="" /><div class="t">Zeta — Polo shirt</div><div class="c">Apparel &amp; Graphics</div></div>
+          <div class="work"><img class="contain" src="../public/works/blender-camera-thumb.webp" alt="" /><div class="t">Camera</div><div class="c">3D · Blender</div></div>
+        </div>
+        <div class="cats">
+          <div><b>Branding</b> <span class="muted">— logo and brand guide for a rice &amp; café shop</span></div>
+          <div><b>Posters &amp; Ads</b> <span class="muted">— product posters, social posts, sale banners</span></div>
+          <div><b>Apparel &amp; Graphics</b> <span class="muted">— streetwear graphics, hoodie, polo</span></div>
+          <div><b>3D Models</b> <span class="muted">— low-poly props in Blender</span></div>
+        </div>
+      </section>
+
+      <div class="footer">See all works at <a href="https://rtpmn21.vercel.app/#works">rtpmn21.vercel.app</a></div>
+    </main>
+  </div>
+</body>
+</html>
