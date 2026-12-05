@@ -45,6 +45,13 @@
         background: rgb(255 255 255 / 0.86);
       }
 
+      /* 3D badge: fade the top edge so the strap comes in from above
+         instead of being cut off flat where the canvas starts. */
+      .lanyard-canvas {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+      }
+
       /* Loading screen, in plain HTML so it shows before any JavaScript runs. */
       #splash {
         position: fixed;

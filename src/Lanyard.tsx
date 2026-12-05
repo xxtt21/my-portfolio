@@ -187,7 +187,10 @@ function Band({
       const t = body.translation()
       if (!body.lerped) body.lerped = new THREE.Vector3(t.x, t.y, t.z)
       const dist = Math.max(0.1, Math.min(1, body.lerped.distanceTo(t)))
-      body.lerped.lerp(t, delta * (minSpeed + dist * (maxSpeed - minSpeed)))
+      // Clamp to 1: after a long frame (page busy, tab in the background) the
+      // factor can exceed 1, which overshoots and sends the strap flying off.
+      const alpha = Math.min(1, delta * (minSpeed + dist * (maxSpeed - minSpeed)))
+      body.lerped.lerp(t, alpha)
     })
 
     const p3 = j3.current.translation()
@@ -196,7 +199,12 @@ function Band({
     curve.points[1].copy(j2.current.lerped!)
     curve.points[2].copy(j1.current.lerped!)
     curve.points[3].set(p0.x, p0.y, p0.z)
-    band.current.geometry.setPoints(curve.getPoints(32))
+    const points = curve.getPoints(32)
+    // Skip a frame rather than hand the strap invalid points (a NaN here
+    // breaks its bounds and the strap stops drawing).
+    if (points.every(p => Number.isFinite(p.x + p.y + p.z))) {
+      band.current.geometry.setPoints(points)
+    }
 
     // Ease the card back to facing the camera.
     const av = card.current.angvel()
@@ -251,17 +259,18 @@ function Band({
                 metalness={0.6}
                 iridescence={1}
                 iridescenceIOR={1.4}
-                iridescenceThicknessRange={[200, 700]}
+                iridescenceThicknessMinimum={200}
+                iridescenceThicknessMaximum={700}
               />
             </RoundedBox>
             {/* printed front & back */}
             <mesh position={[0, 0, 0.016]}>
               <planeGeometry args={[1.5, 2.15]} />
-              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} iridescence={0.35} iridescenceIOR={1.3} iridescenceThicknessRange={[250, 650]} />
+              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} iridescence={0.35} iridescenceIOR={1.3} iridescenceThicknessMinimum={250} iridescenceThicknessMaximum={650} />
             </mesh>
             <mesh position={[0, 0, -0.016]} rotation={[0, Math.PI, 0]}>
               <planeGeometry args={[1.5, 2.15]} />
-              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} iridescence={0.35} iridescenceIOR={1.3} iridescenceThicknessRange={[250, 650]} />
+              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} iridescence={0.35} iridescenceIOR={1.3} iridescenceThicknessMinimum={250} iridescenceThicknessMaximum={650} />
             </mesh>
             {/* metal clip */}
             <mesh position={[0, 1.24, 0]}>
@@ -277,7 +286,8 @@ function Band({
       </group>
 
       {/* strap */}
-      <mesh ref={band}>
+      {/* The strap moves every frame, so its bounds go stale: never cull it. */}
+      <mesh ref={band} frustumCulled={false}>
         <meshLineGeometry />
         <meshLineMaterial
           args={[{ resolution: new THREE.Vector2(size.width, size.height) }]}
@@ -309,6 +319,7 @@ export default function Lanyard({
 }: LanyardProps) {
   return (
     <Canvas
+      className="lanyard-canvas"
       camera={{ position: [0, 0, 10.5], fov: 25 }}
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
