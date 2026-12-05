@@ -244,21 +244,24 @@ function Band({
             {/* card body */}
             <RoundedBox args={[1.6, 2.25, 0.03]} radius={0.08} smoothness={4}>
               <meshPhysicalMaterial
-                color="#18181b"
+                color="#27272a"
                 clearcoat={1}
                 clearcoatRoughness={0.15}
-                roughness={0.4}
-                metalness={0.3}
+                roughness={0.3}
+                metalness={0.6}
+                iridescence={1}
+                iridescenceIOR={1.4}
+                iridescenceThicknessRange={[200, 700]}
               />
             </RoundedBox>
             {/* printed front & back */}
             <mesh position={[0, 0, 0.016]}>
               <planeGeometry args={[1.5, 2.15]} />
-              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} />
+              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} iridescence={0.35} iridescenceIOR={1.3} iridescenceThicknessRange={[250, 650]} />
             </mesh>
             <mesh position={[0, 0, -0.016]} rotation={[0, Math.PI, 0]}>
               <planeGeometry args={[1.5, 2.15]} />
-              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} />
+              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} iridescence={0.35} iridescenceIOR={1.3} iridescenceThicknessRange={[250, 650]} />
             </mesh>
             {/* metal clip */}
             <mesh position={[0, 1.24, 0]}>

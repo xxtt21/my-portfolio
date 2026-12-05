@@ -152,6 +152,23 @@ export function drawCardFace(
   ctx.fillStyle = g
   ctx.fillRect(0, 0, w, h)
 
+  // faint iridescent sheen across the dark card
+  ctx.save()
+  ctx.globalAlpha = 0.14
+  ctx.fillStyle = chrome(ctx, 0, 0, w, h)
+  ctx.fillRect(0, 0, w, h)
+  ctx.restore()
+
+  // thin chrome rim
+  ctx.save()
+  ctx.strokeStyle = chrome(ctx, 0, h, w, 0)
+  ctx.lineWidth = 6
+  ctx.globalAlpha = 0.85
+  ctx.beginPath()
+  ctx.roundRect(3, 3, w - 6, h - 6, 36)
+  ctx.stroke()
+  ctx.restore()
+
   // chrome bar at the top
   ctx.fillStyle = chrome(ctx, 0, 0, w, 0)
   ctx.fillRect(0, 0, w, 18)
@@ -212,8 +229,11 @@ export function drawCardFace(
   ctx.fillText(role.toUpperCase(), pad, roleY)
 
   // footer: RTPMN wordmark on the left, year on the right
-  ctx.fillStyle = '#3f3f46'
+  ctx.save()
+  ctx.globalAlpha = 0.6
+  ctx.fillStyle = chrome(ctx, pad, 0, w - pad, 0)
   ctx.fillRect(pad, h - 80, w - pad * 2, 2)
+  ctx.restore()
   ctx.fillStyle = '#71717a'
   ctx.font = '500 22px ui-monospace, monospace'
   ctx.textBaseline = 'middle'

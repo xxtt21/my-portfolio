@@ -135,7 +135,7 @@ function Hero() {
         </VStack>
 
         {/* Right: badge (3D on desktop, still image on phones / reduced motion) */}
-        <HeroBadge name="RATTAPHUM MANOCH" role="FREELANCE" photo="/me.jpg" />
+        <HeroBadge name="RATTAPHUM MANOCH" role="ART" photo="/me.jpg" />
       </Grid>
     </Section>
   )
