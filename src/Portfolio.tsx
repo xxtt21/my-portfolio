@@ -50,9 +50,8 @@ const STATS = [
 ]
 
 const SKILLS: { group: string; items: string[] }[] = [
-  { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Vite'] },
-  { group: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'PostgreSQL'] },
-  { group: 'Tools', items: ['Git', 'GitHub Actions', 'Figma', 'Docker'] },
+  { group: 'Design', items: ['Photoshop', 'Illustrator'] },
+  { group: 'Motion & Video', items: ['After Effects', 'Premiere Pro'] },
 ]
 
 const PROJECTS: {
