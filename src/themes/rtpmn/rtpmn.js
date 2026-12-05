@@ -360,7 +360,11 @@ export const rtpmnTheme = {
     "button": {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
-        "color": "var(--color-on-error-muted)"
+        "color": "var(--color-on-error-muted)",
+        ":hover": {
+          "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "color": "#18181b"
+        }
       },
       "base": {
         "transition": "background 0.25s, color 0.25s, box-shadow 0.25s",

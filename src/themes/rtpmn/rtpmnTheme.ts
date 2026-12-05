@@ -64,6 +64,10 @@ export const rtpmnTheme = defineTheme({
           color: "#18181b",
         },
       },
+      // say it once more for destructive, whose own hover color would otherwise tie
+      "variant:destructive": {
+        ":hover": { backgroundImage: chromeFill, color: "#18181b" },
+      },
       'variant:chrome': {
         backgroundImage: chromeFill,
         color: '#18181b',
