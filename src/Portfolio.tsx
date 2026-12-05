@@ -14,9 +14,9 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav'
 import { Banner } from '@astryxdesign/core/Banner'
 import { HeroBadge } from './HeroBadge'
+import { Works } from './Works'
 import {
   ArrowDownTrayIcon,
-  CodeBracketIcon,
   EnvelopeIcon,
   MapPinIcon,
   MoonIcon,
@@ -47,35 +47,6 @@ const SKILLS: { group: string; items: string[] }[] = [
   { group: '3D (Beginner)', items: ['Maxon Cinema 4D', 'Blender'] },
 ]
 
-const PROJECTS: {
-  title: string
-  description: string
-  tech: string[]
-  demoUrl?: string
-  codeUrl?: string
-}[] = [
-  {
-    title: 'Project One',
-    description: 'A short description of what this project does and the problem it solves.',
-    tech: ['React', 'TypeScript'],
-    demoUrl: '#',
-    codeUrl: '#',
-  },
-  {
-    title: 'Project Two',
-    description: 'Describe your role, the main features, and anything you are proud of.',
-    tech: ['Node.js', 'PostgreSQL'],
-    demoUrl: '#',
-    codeUrl: '#',
-  },
-  {
-    title: 'Project Three',
-    description: 'Mention a measurable result if you have one, like speed or users.',
-    tech: ['Vite', 'Astryx'],
-    codeUrl: '#',
-  },
-]
-
 /**
  * Web3Forms delivers contact-form messages to PROFILE.email.
  * This access key is meant to be public (it can only send to that inbox).
@@ -85,7 +56,7 @@ const WEB3FORMS_ACCESS_KEY = 'fa63c06c-f0a7-42a2-b90b-03e007591b9a'
 const NAV = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'works', label: 'Works' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -189,37 +160,8 @@ function Projects() {
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6} dividers={['top']}>
       <VStack gap={6}>
-        <SectionTitle id="projects" eyebrow="PROJECTS" title="Selected work" />
-        <Grid columns={{ minWidth: 280, max: 3, repeat: 'fill' }} gap={4}>
-          {PROJECTS.map(project => (
-            <Card key={project.title} elevation="low" padding={5}>
-              <VStack gap={4} height="100%">
-                <VStack gap={2}>
-                  <Heading level={3}>{project.title}</Heading>
-                  <Text color="secondary">{project.description}</Text>
-                </VStack>
-                <HStack gap={2} wrap="wrap">
-                  {project.tech.map(t => (
-                    <Token key={t} label={t} size="sm" color="chrome" />
-                  ))}
-                </HStack>
-                <HStack gap={2}>
-                  {project.demoUrl && (
-                    <Button label="Live demo" variant="primary" size="sm" href={project.demoUrl} />
-                  )}
-                  {project.codeUrl && (
-                    <Button
-                      label="Code"
-                      size="sm"
-                      icon={<Icon icon={CodeBracketIcon} />}
-                      href={project.codeUrl}
-                    />
-                  )}
-                </HStack>
-              </VStack>
-            </Card>
-          ))}
-        </Grid>
+        <SectionTitle id="works" eyebrow="WORKS" title="Selected work" />
+        <Works />
       </VStack>
     </Section>
   )
