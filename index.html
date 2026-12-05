@@ -55,9 +55,10 @@
         background: #000;
         transition: opacity 0.6s ease;
       }
-      #splash img {
-        width: min(60vmin, 400px);
-        height: auto;
+      #splash video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
       #splash.is-hidden {
         opacity: 0;
@@ -70,7 +71,7 @@
   </head>
   <body>
     <div id="splash" aria-hidden="true">
-      <img src="/loading.webp" alt="" width="400" height="400" fetchpriority="high" />
+      <video src="/loading.mp4" poster="/loading-poster.jpg" autoplay muted playsinline preload="auto"></video>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

@@ -1,9 +1,9 @@
 /**
  * Hides the loading screen from index.html once the page has loaded.
- * It stays at least one loop of the animation (1.8 s) and at most 4 s,
+ * It stays at least 2.5 s (so the intro video is seen) and at most 4 s,
  * then fades out. Afterwards the animated page background is allowed to load.
  */
-const MIN_MS = 1800
+const MIN_MS = 2500
 const MAX_MS = 4000
 
 export function startSplash() {
