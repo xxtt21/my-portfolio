@@ -16,7 +16,6 @@ import { HeroBadge } from './HeroBadge'
 import {
   ArrowDownTrayIcon,
   CodeBracketIcon,
-  BriefcaseIcon,
   EnvelopeIcon,
   MapPinIcon,
   MoonIcon,
@@ -26,15 +25,14 @@ import {
 // ─── Your details: edit these ───────────────────────────────────────────────
 
 const PROFILE = {
-  name: 'Your Name',
-  role: 'Frontend Developer',
+  name: 'Rattaphum Manoch',
+  handle: 'xxtt',
   tagline:
-    'I build fast, accessible web apps with React and TypeScript, and I care about the small details that make products feel good to use.',
+    'Multimedia and motion designer. I create graphics, animation and video that make ideas easy to see and remember, and I am now taking my work into 3D.',
   location: 'Bangkok, Thailand',
   email: 'you@example.com',
   cvUrl: '/cv.pdf',
-  githubUrl: 'https://github.com/your-username',
-  linkedinUrl: 'https://www.linkedin.com/in/your-username',
+  // GitHub and LinkedIn: add these back once the profiles are ready.
 }
 
 const ABOUT = [
@@ -107,10 +105,10 @@ function Hero() {
         <VStack gap={6}>
           <VStack gap={3}>
             <Text type="supporting" color="chrome" weight="semibold">
-              {PROFILE.role.toUpperCase()}
+              {PROFILE.handle}
             </Text>
             <Heading level={1} type="display-1">
-              Hi, I'm {PROFILE.name}
+              {PROFILE.name}
             </Heading>
             <Text type="large" color="secondary">
               {PROFILE.tagline}
@@ -125,22 +123,6 @@ function Hero() {
               icon={<Icon icon={ArrowDownTrayIcon} />}
               href={PROFILE.cvUrl}
               target="_blank"
-            />
-            <Button
-              label="GitHub"
-              size="lg"
-              icon={<Icon icon={CodeBracketIcon} />}
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-            <Button
-              label="LinkedIn"
-              size="lg"
-              icon={<Icon icon={BriefcaseIcon} />}
-              href={PROFILE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
             />
           </HStack>
 
@@ -296,12 +278,6 @@ function Footer() {
           </Text>
         </HStack>
         <HStack gap={4}>
-          <Link href={PROFILE.githubUrl} isExternalLink type="supporting" color="secondary">
-            GitHub
-          </Link>
-          <Link href={PROFILE.linkedinUrl} isExternalLink type="supporting" color="secondary">
-            LinkedIn
-          </Link>
           <Link href={`mailto:${PROFILE.email}`} type="supporting" color="secondary">
             Email
           </Link>
