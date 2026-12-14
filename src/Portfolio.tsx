@@ -15,6 +15,7 @@ import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav'
 import { Banner } from '@astryxdesign/core/Banner'
 import { HeroBadge } from './HeroBadge'
 import { Works } from './Works'
+import { monogramOf, type SiteData } from './siteData'
 import {
   ArrowDownTrayIcon,
   EnvelopeIcon,
@@ -22,36 +23,6 @@ import {
   MoonIcon,
   SunIcon,
 } from '@heroicons/react/24/outline'
-
-// ─── Your details: edit these ───────────────────────────────────────────────
-
-const PROFILE = {
-  name: 'Rattaphum Manoch',
-  handle: 'xxtt',
-  tagline:
-    'Multimedia and motion designer. I create graphics, animation and video that make ideas easy to see and remember, and I am now taking my work into 3D.',
-  location: 'Bangkok, Thailand',
-  email: 'rtpmn21@gmail.com',
-  cvUrl: '/Rattaphum-Manoch-CV.pdf',
-  // GitHub and LinkedIn: add these back once the profiles are ready.
-}
-
-const ABOUT = [
-  "I'm studying Computer Animation and Multimedia at Phranakhon Rajabhat University, working across graphic design, motion graphics and video.",
-  "I design in Photoshop and Illustrator, animate in After Effects and edit in Premiere Pro. Right now I'm learning 3D with Cinema 4D and Blender.",
-]
-
-const SKILLS: { group: string; items: string[] }[] = [
-  { group: 'Design', items: ['Photoshop', 'Illustrator'] },
-  { group: 'Motion & Video', items: ['After Effects', 'Premiere Pro'] },
-  { group: '3D (Beginner)', items: ['Maxon Cinema 4D', 'Blender'] },
-]
-
-/**
- * Web3Forms delivers contact-form messages to PROFILE.email.
- * This access key is meant to be public (it can only send to that inbox).
- */
-const WEB3FORMS_ACCESS_KEY = 'fa63c06c-f0a7-42a2-b90b-03e007591b9a'
 
 const NAV = [
   { id: 'about', label: 'About' },
@@ -75,7 +46,8 @@ function SectionTitle({ id, eyebrow, title }: { id: string; eyebrow: string; tit
   )
 }
 
-function Hero() {
+function Hero({ data }: { data: SiteData }) {
+  const { profile, badge } = data
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6}>
       <Grid columns={{ minWidth: 360, max: 2, repeat: 'fit' }} gap={8} align="center">
@@ -83,48 +55,53 @@ function Hero() {
         <VStack gap={6}>
           <VStack gap={3}>
             <Text type="supporting" color="chrome" weight="semibold">
-              {PROFILE.handle}
+              {profile.handle}
             </Text>
             <Heading level={1} type="display-1">
-              {PROFILE.name}
+              {profile.name || 'Your Name'}
             </Heading>
             <Text type="large" color="secondary">
-              {PROFILE.tagline}
+              {profile.tagline}
             </Text>
           </VStack>
 
-          <HStack gap={3} wrap="wrap">
+          {profile.cvUrl && (<HStack gap={3} wrap="wrap">
             <Button
               label="Download CV"
               variant="chrome"
               size="lg"
               icon={<Icon icon={ArrowDownTrayIcon} />}
-              href={PROFILE.cvUrl}
+              href={profile.cvUrl}
               target="_blank"
             />
-          </HStack>
+          </HStack>)}
 
-          <HStack gap={2} vAlign="center">
+          {profile.location && <HStack gap={2} vAlign="center">
             <Icon icon={MapPinIcon} color="secondary" size="sm" />
             <Text type="supporting" color="secondary">
-              {PROFILE.location}
+              {profile.location}
             </Text>
-          </HStack>
+          </HStack>}
         </VStack>
 
         {/* Right: badge (3D on desktop, still image on phones / reduced motion) */}
-        <HeroBadge name="RATTAPHUM MANOCH" role="ART" photo="/me.jpg" />
+        <HeroBadge
+          name={(badge.name || profile.name || 'YOUR NAME').toUpperCase()}
+          role={(badge.role || 'DESIGNER').toUpperCase()}
+          photo={badge.photo}
+          monogram={monogramOf(badge.name || profile.name)}
+        />
       </Grid>
     </Section>
   )
 }
 
-function About() {
+function About({ about }: { about: string[] }) {
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6} dividers={['top']}>
       <VStack gap={4}>
         <SectionTitle id="about" eyebrow="ABOUT ME" title="A little about me" />
-        {ABOUT.map(p => (
+        {about.map(p => (
           <Text key={p} as="p" color="secondary">
             {p}
           </Text>
@@ -134,13 +111,13 @@ function About() {
   )
 }
 
-function Skills() {
+function Skills({ skills }: { skills: SiteData['skills'] }) {
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6} dividers={['top']}>
       <VStack gap={6}>
         <SectionTitle id="skills" eyebrow="SKILLS" title="What I work with" />
         <Grid columns={{ minWidth: 260, max: 3, repeat: 'fit' }} gap={6}>
-          {SKILLS.map(group => (
+          {skills.map(group => (
             <VStack key={group.group} gap={3}>
               <Heading level={3}>{group.group}</Heading>
               <HStack gap={2} wrap="wrap">
@@ -156,18 +133,19 @@ function Skills() {
   )
 }
 
-function Projects() {
+function Projects({ works }: { works: SiteData['works'] }) {
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6} dividers={['top']}>
       <VStack gap={6}>
         <SectionTitle id="works" eyebrow="WORKS" title="Selected work" />
-        <Works />
+        <Works works={works} />
       </VStack>
     </Section>
   )
 }
 
-function Contact() {
+function Contact({ email: ownerEmail, contactKey, isPreview }: { email: string; contactKey?: string; isPreview?: boolean }) {
+  const to = ownerEmail
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -178,14 +156,21 @@ function Contact() {
   const canSend = name.trim() !== '' && isEmailValid && message.trim() !== ''
 
   const send = async () => {
-    if (!canSend || status === 'sending') return
+    if (!canSend || status === 'sending' || isPreview) return
+    if (!contactKey) {
+      // No form service for this page: open the visitor's email app with the message filled in.
+      const subject = encodeURIComponent(`Portfolio message from ${name.trim()}`)
+      const body = encodeURIComponent(`${message.trim()}\n\n— ${name.trim()} (${email.trim()})`)
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`
+      return
+    }
     setStatus('sending')
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
+          access_key: contactKey,
           subject: `Portfolio message from ${name.trim()}`,
           from_name: 'RTPMN Portfolio',
           name: name.trim(),
@@ -215,7 +200,7 @@ function Contact() {
           </Text>
           <HStack gap={2} vAlign="center">
             <Icon icon={EnvelopeIcon} color="secondary" size="sm" />
-            <Link href={`mailto:${PROFILE.email}`}>{PROFILE.email}</Link>
+            <Link href={`mailto:${ownerEmail}`}>{ownerEmail}</Link>
           </HStack>
         </VStack>
         <Card padding={5}>
@@ -233,7 +218,7 @@ function Contact() {
               <Banner
                 status="error"
                 title="Couldn't send your message"
-                description={`Please try again, or email me at ${PROFILE.email}.`}
+                description={`Please try again, or email me at ${ownerEmail}.`}
                 isDismissable
                 onDismiss={() => setStatus('idle')}
               />
@@ -248,7 +233,7 @@ function Contact() {
             />
             <TextArea label="Message" value={message} onChange={setMessage} rows={5} />
             <Button
-              label="Send message"
+              label={contactKey ? 'Send message' : 'Send by email'}
               variant="primary"
               onClick={send}
               isLoading={status === 'sending'}
@@ -261,18 +246,25 @@ function Contact() {
   )
 }
 
-function Footer() {
+function Footer({ data, isMadeWithBuilder }: { data: SiteData; isMadeWithBuilder?: boolean }) {
   return (
     <Section variant="transparent" paddingBlock={6} paddingInline={6} dividers={['top']}>
       <HStack gap={4} vAlign="center" justify="between" wrap="wrap">
         <HStack gap={2} vAlign="center">
           <img src="/logo-mark.webp" alt="" height={28} width={28} />
           <Text type="supporting" color="secondary">
-            © {new Date().getFullYear()} {PROFILE.name}. Built with Astryx.
+            © {new Date().getFullYear()} {data.profile.name || 'Your Name'}.{' '}
+            {isMadeWithBuilder ? (
+              <Link href="/create" type="supporting">
+                Made with RTPMN Portfolio (Beta)
+              </Link>
+            ) : (
+              'Built with Astryx.'
+            )}
           </Text>
         </HStack>
         <HStack gap={4}>
-          <Link href={`mailto:${PROFILE.email}`} type="supporting" color="secondary">
+          <Link href={`mailto:${data.profile.email}`} type="supporting" color="secondary">
             Email
           </Link>
         </HStack>
@@ -283,8 +275,20 @@ function Footer() {
 
 // ─── Page ───────────────────────────────────────────────────────────────────
 
-export function Portfolio({ mode, onToggleMode }: { mode: 'light' | 'dark'; onToggleMode: () => void }) {
+type PortfolioProps = {
+  data: SiteData
+  mode: 'light' | 'dark'
+  onToggleMode: () => void
+  /** Shown inside the /create editor: the contact form does not send. */
+  isPreview?: boolean
+  /** A page made at /create: the footer links back to the builder. */
+  isMadeWithBuilder?: boolean
+}
+
+export function Portfolio({ data, mode, onToggleMode, isPreview, isMadeWithBuilder }: PortfolioProps) {
   const isDark = mode === 'dark'
+  const about = data.about.filter(p => p.trim() !== '')
+  const skills = data.skills.filter(g => g.items.length > 0)
   return (
     <Section variant="transparent" padding={0} height="100%">
     <Layout
@@ -294,13 +298,17 @@ export function Portfolio({ mode, onToggleMode }: { mode: 'light' | 'dark'; onTo
         <LayoutHeader hasDivider>
           <TopNav
             heading={
-              <Link href="#top" aria-label="RTPMN — back to top">
-                <img src="/logo.webp" alt="RTPMN" height={36} width={125} />
+              <Link href="#top" aria-label={`${data.profile.name || 'Portfolio'} — back to top`}>
+                {data.logo ? (
+                  <img src={data.logo} alt={data.profile.name} height={36} width={125} />
+                ) : (
+                  <Text weight="bold">{data.profile.handle || data.profile.name || 'Portfolio'}</Text>
+                )}
               </Link>
             }
             endContent={
               <HStack gap={1} vAlign="center">
-                {NAV.map(item => (
+                {NAV.filter(item => (item.id !== 'about' || about.length > 0) && (item.id !== 'skills' || skills.length > 0)).map(item => (
                   <TopNavItem key={item.id} label={item.label} href={`#${item.id}`} />
                 ))}
                 <IconButton
@@ -318,12 +326,12 @@ export function Portfolio({ mode, onToggleMode }: { mode: 'light' | 'dark'; onTo
       content={
         <LayoutContent role="main" padding={6}>
           <VStack gap={0} id="top">
-            <Hero />
-            <About />
-            <Skills />
-            <Projects />
-            <Contact />
-            <Footer />
+            <Hero data={data} />
+            {about.length > 0 && <About about={about} />}
+            {skills.length > 0 && <Skills skills={skills} />}
+            <Projects works={data.works} />
+            <Contact email={data.profile.email} contactKey={data.contactKey} isPreview={isPreview} />
+            <Footer data={data} isMadeWithBuilder={isMadeWithBuilder} />
           </VStack>
         </LayoutContent>
       }

@@ -44,19 +44,14 @@ type Props = {
   name: string
   role: string
   photo?: string
+  monogram: string
 }
 
-export function HeroBadge({ name, role, photo }: Props) {
+export function HeroBadge({ name, role, photo, monogram }: Props) {
   const isMobile = useMediaQuery(MOBILE_QUERY)
   const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   const canUse3D = !isMobile && !prefersReducedMotion
   const isIdle = useBrowserIdle(canUse3D)
-
-  const monogram = name
-    .split(' ')
-    .map(w => w[0])
-    .join('')
-    .slice(0, 2)
 
   const height = isMobile ? 380 : 640
 

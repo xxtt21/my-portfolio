@@ -30,3 +30,6 @@ dist-ssr
 
 # Vercel CLI project link
 .vercel
+
+# Local stand-in for Vercel Blob during dev
+.local-blob

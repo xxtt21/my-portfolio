@@ -11,6 +11,7 @@
       try {
         if (
           sessionStorage.getItem('splash-seen') ||
+          /^\/(create|admin|u\/)/.test(location.pathname) ||
           matchMedia('(prefers-reduced-motion: reduce)').matches
         ) {
           document.documentElement.classList.add('no-splash')

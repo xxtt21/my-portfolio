@@ -76,7 +76,8 @@ export function useImage(src?: string) {
       alive = false
     }
   }, [src])
-  return img
+  // No source: no image, even if an earlier one had loaded.
+  return src ? img : null
 }
 
 /** Logo files in public/: the wordmark for large spots, the "a" mark for small ones. */

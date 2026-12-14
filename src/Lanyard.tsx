@@ -139,7 +139,7 @@ function Band({
   strapText,
   maxSpeed = 50,
   minSpeed = 10,
-}: Required<LanyardProps> & { maxSpeed?: number; minSpeed?: number }) {
+}: Required<Omit<LanyardProps, 'photo'>> & { photo?: string; maxSpeed?: number; minSpeed?: number }) {
   const band = useRef<THREE.Mesh<MeshLineGeometry, MeshLineMaterial>>(null!)
   const fixed = useRef<RapierRigidBody>(null!)
   const j1 = useRef<LerpedBody>(null!)
@@ -335,7 +335,7 @@ function Band({
 export default function Lanyard({
   name,
   role,
-  photo = '/me.jpg',
+  photo,
   monogram = name
     .split(' ')
     .map(w => w[0])
