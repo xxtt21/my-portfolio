@@ -44,7 +44,9 @@
       }
       html.bg-image body,
       html.bg-image.bg-ready body {
-        background: #000 var(--page-bg) center / cover no-repeat fixed;
+        /* not "fixed": iPhone Safari stretches fixed backgrounds over the whole page and
+           blurs them; the page scrolls inside its layout, so the picture stays put anyway */
+        background: #000 var(--page-bg) center / cover no-repeat;
       }
 
       /* Tint over the background so text stays readable in both modes. */
