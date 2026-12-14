@@ -81,7 +81,12 @@ export function StaticBadge({ name, role, photo, monogram, height }: Props) {
     drawCardFace(ctx, { name, role }, img, logo)
     ctx.restore()
 
-    return c.toDataURL('image/png')
+    try {
+      return c.toDataURL('image/png')
+    } catch {
+      // A photo that blocks canvas export: show the badge without breaking the page.
+      return ''
+    }
   }, [name, role, monogram, img, logo, mark])
 
   return (

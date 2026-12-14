@@ -69,6 +69,8 @@ export function useImage(src?: string) {
     let alive = true
     const el = new Image()
     el.decoding = 'async'
+    // Photos from /create live on the Blob domain; without CORS they would taint the canvas.
+    el.crossOrigin = 'anonymous'
     el.onload = () => alive && setImg(el)
     el.onerror = () => alive && setImg(null)
     el.src = src

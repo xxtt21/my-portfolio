@@ -16,7 +16,18 @@ export function PublicPage({ slug, mode, onToggleMode }: Props) {
 
   useEffect(() => {
     let alive = true
-    loadPage(slug)
+    // Right after publishing, storage can take a few seconds to show the page: retry a little.
+    const load = async () => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await loadPage(slug)
+        } catch (err) {
+          if (attempt >= 3) throw err
+          await new Promise(r => setTimeout(r, 1500))
+        }
+      }
+    }
+    load()
       .then(res => {
         if (!alive) return
         setData(res.data)
