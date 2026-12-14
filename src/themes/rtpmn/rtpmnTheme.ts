@@ -20,8 +20,14 @@ const v = (n: number) => `var(--astryx-theme-rtpmn-chrome-${n})`
 const chromeText = `linear-gradient(110deg, ${v(1)}, ${v(2)}, ${v(3)}, ${v(4)}, ${v(5)}, ${v(1)})`
 
 /** Chrome for filled shapes: always pale polished metal with a rainbow sheen, so dark text reads on it. */
-const chromeFill =
+const chromeFillValue =
   'linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)'
+/**
+ * Read through a token, so a page made at /create can swap the chrome for its own
+ * colour with a theme that extends this one (src/builder/accentTheme.ts).
+ */
+const chromeFill = 'var(--astryx-theme-rtpmn-chrome-fill)'
+const chromeGlow = 'var(--astryx-theme-rtpmn-chrome-glow)'
 
 /** Chrome as gradient text, for hovers on text-style controls. */
 const chromeTextHover = {
@@ -45,6 +51,8 @@ export const rtpmnTheme = defineTheme({
     '--astryx-theme-rtpmn-chrome-3': ['#0e7490', '#67e8f9'],
     '--astryx-theme-rtpmn-chrome-4': ['#be185d', '#f9a8d4'],
     '--astryx-theme-rtpmn-chrome-5': ['#8a5a00', '#fcd34d'],
+    '--astryx-theme-rtpmn-chrome-fill': chromeFillValue,
+    '--astryx-theme-rtpmn-chrome-glow': 'rgb(165 180 252 / 0.55)',
   },
   components: {
     text: {
@@ -92,7 +100,7 @@ export const rtpmnTheme = defineTheme({
           backgroundImage: `linear-gradient(var(--color-background-card), var(--color-background-card)), ${chromeFill}`,
           backgroundOrigin: "border-box",
           backgroundClip: "padding-box, border-box",
-          boxShadow: "0 0 18px -4px rgb(165 180 252 / 0.55)",
+          boxShadow: `0 0 18px -4px ${chromeGlow}`,
         },
       },
     },

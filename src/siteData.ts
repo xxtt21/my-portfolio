@@ -15,6 +15,29 @@ export const CATEGORY_LABELS: Record<CategoryId, string> = {
   other: 'Other',
 }
 
+export type WorkCategory = { id: string; label: string }
+
+/** The categories a page starts with; its owner can rename, add or remove them. */
+export const DEFAULT_CATEGORIES: WorkCategory[] = (Object.keys(CATEGORY_LABELS) as CategoryId[]).map(id => ({
+  id,
+  label: CATEGORY_LABELS[id],
+}))
+
+export const MAX_CATEGORIES = 8
+
+/** How a page looks, beyond its content. Everything is optional; the RTPMN look is the default. */
+export type SiteStyle = {
+  /** Theme colour '#rrggbb' in place of the iridescent chrome. */
+  accent?: string
+  /** 'glow' is the animated RTPMN background. */
+  background?: 'glow' | 'plain' | 'image'
+  backgroundImage?: string
+  /** Opening screen: none, the page's name (and logo), or the owner's own picture or video. */
+  intro?: 'none' | 'name' | 'media'
+  introMedia?: string
+  introMediaType?: 'image' | 'video'
+}
+
 export type WorkImage = {
   /** Full-size image URL. */
   src: string
@@ -27,7 +50,8 @@ export type Work = {
   id: string
   title: string
   description: string
-  category: CategoryId
+  /** id of one of the page's categories. */
+  category: string
   tags: string[]
   images: WorkImage[]
   /** 'contain' shows the whole image (logos, 3D props); 'cover' fills the card. */
@@ -52,6 +76,11 @@ export type SiteData = {
   about: string[]
   skills: { group: string; items: string[] }[]
   works: Work[]
+  /** Category tabs over the works. Without it, DEFAULT_CATEGORIES. */
+  categories?: WorkCategory[]
+  /** Heading of the works section. Without it, "Selected work". */
+  worksTitle?: string
+  style?: SiteStyle
   /** Wordmark image in the top bar. Without one, the name is shown as text. */
   logo?: string
   /**
@@ -223,6 +252,8 @@ export function emptySite(): SiteData {
     about: [''],
     skills: [{ group: 'Tools', items: [] }],
     works: [],
+    categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+    style: {},
   }
 }
 

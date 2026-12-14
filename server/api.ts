@@ -4,7 +4,7 @@
  *
  * Files in the store:
  *   pages/<slug>.json      one per portfolio: { slug, editHash, createdAt, updatedAt, data }
- *   img/<slug>/<hash>.webp its images, named by content so unchanged ones are never re-uploaded
+ *   img/<slug>/<hash>.webp its images (and an opening video), named by content so unchanged ones are never re-uploaded
  *
  * Beta limits keep the free Blob plan safe: MAX_SITES portfolios, small images, few files each.
  */
@@ -13,9 +13,13 @@ import type { Store } from './store.ts'
 
 const MAX_SITES = Number(process.env.BETA_MAX_SITES ?? 50)
 const MAX_IMAGE_BYTES = 1_500_000
+/** One short opening video per page; Vercel Functions take at most 4.5 MB per request. */
+const MAX_VIDEO_BYTES = 4_000_000
 const MAX_IMAGES_PER_SITE = 60
 const MAX_DATA_BYTES = 100_000
 const MAX_WORKS = 20
+const MAX_CATEGORIES = 8
+const DEFAULT_CATEGORY_IDS = ['branding', 'posters', 'apparel', '3d', 'video', 'other']
 
 const RESERVED = new Set(['create', 'admin', 'api', 'u', 'www', 'rtpmn', 'local-blob', 'new', 'edit'])
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/
@@ -81,12 +85,28 @@ function cleanData(raw: unknown, isOwnImage: (url: string) => boolean) {
     const url = str(v, 400).trim()
     return /^https:\/\/\S+$/.test(url) ? url : undefined
   }
-  const categories = ['branding', 'posters', 'apparel', '3d', 'video', 'other']
+  const categories = Array.isArray(d.categories)
+    ? d.categories
+        .slice(0, MAX_CATEGORIES)
+        .map((c: any) => ({ id: str(c?.id, 24), label: str(c?.label, 30) }))
+        .filter((c: { id: string }) => /^[a-z0-9-]+$/.test(c.id))
+    : undefined
+  const categoryIds = categories ? categories.map((c: { id: string }) => c.id) : DEFAULT_CATEGORY_IDS
+  const st = (d.style ?? {}) as Record<string, unknown>
+  const pick = <T extends string>(v: unknown, options: T[]) => (options.includes(v as T) ? (v as T) : undefined)
+  const style = {
+    accent: typeof st.accent === 'string' && /^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : undefined,
+    background: pick(st.background, ['glow', 'plain', 'image']),
+    backgroundImage: img(st.backgroundImage),
+    intro: pick(st.intro, ['none', 'name', 'media']),
+    introMedia: img(st.introMedia),
+    introMediaType: pick(st.introMediaType, ['image', 'video']),
+  }
   const works = (Array.isArray(d.works) ? d.works : []).slice(0, MAX_WORKS).map((w: any, i: number) => ({
     id: str(w?.id, 40) || `w${i}`,
     title: str(w?.title, 120),
     description: str(w?.description, 500),
-    category: categories.includes(w?.category) ? w.category : 'other',
+    category: categoryIds.includes(w?.category) ? w.category : '',
     tags: (Array.isArray(w?.tags) ? w.tags : []).slice(0, 5).map((t: unknown) => str(t, 30)).filter(Boolean),
     fit: w?.fit === 'contain' ? 'contain' : 'cover',
     images: (Array.isArray(w?.images) ? w.images : [])
@@ -114,6 +134,10 @@ function cleanData(raw: unknown, isOwnImage: (url: string) => boolean) {
       items: (Array.isArray(g?.items) ? g.items : []).slice(0, 12).map((t: unknown) => str(t, 30)).filter(Boolean),
     })),
     works,
+    categories,
+    worksTitle: str(d.worksTitle, 60) || undefined,
+    logo: img(d.logo),
+    style,
   }
 }
 
@@ -122,6 +146,9 @@ function sniffImage(buf: Buffer): { type: string; ext: string } | null {
     return { type: 'image/webp', ext: 'webp' }
   if (buf[0] === 0xff && buf[1] === 0xd8) return { type: 'image/jpeg', ext: 'jpg' }
   if (buf.toString('ascii', 1, 4) === 'PNG') return { type: 'image/png', ext: 'png' }
+  if (buf.toString('ascii', 0, 4) === 'GIF8') return { type: 'image/gif', ext: 'gif' }
+  if (buf.length > 12 && buf.toString('ascii', 4, 8) === 'ftyp') return { type: 'video/mp4', ext: 'mp4' }
+  if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return { type: 'video/webm', ext: 'webm' }
   return null
 }
 
@@ -151,11 +178,12 @@ export async function upload(req: Request, store: Store) {
   const auth = await authorise(store, req, slug)
   if (auth.error) return auth.error
   const buf = Buffer.from(await req.arrayBuffer())
-  if (buf.length === 0 || buf.length > MAX_IMAGE_BYTES) {
-    return fail(413, 'too_big', 'รูปใหญ่เกินไป')
-  }
   const kind = sniffImage(buf)
-  if (!kind) return fail(415, 'not_image', 'รองรับเฉพาะรูป WebP, JPEG หรือ PNG')
+  if (!kind) return fail(415, 'not_image', 'รองรับเฉพาะรูป WebP, JPEG, PNG, GIF หรือวิดีโอ MP4, WebM')
+  const isVideo = kind.type.startsWith('video/')
+  if (buf.length > (isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
+    return fail(413, 'too_big', isVideo ? 'วิดีโอใหญ่เกิน 4 MB' : 'รูปใหญ่เกินไป')
+  }
   const key = `${imgPrefix(slug)}${sha256(buf).slice(0, 20)}.${kind.ext}`
   // A year of caching is safe: the name changes whenever the content does.
   const url = await store.put(key, buf, kind.type, 31_536_000)
@@ -173,9 +201,17 @@ export async function save(req: Request, store: Store) {
   const data = cleanData(body.data, url => store.isOwnUrl(url, imgPrefix(slug)))
 
   // Tidy up: delete this page's images that are no longer used.
-  const used = new Set<string>([data.badge.photo ?? '', ...data.works.flatMap(w => w.images.map((i: { src?: string }) => i.src!))])
+  const used = new Set<string>([
+    data.badge.photo ?? '',
+    data.logo ?? '',
+    data.style.backgroundImage ?? '',
+    data.style.introMedia ?? '',
+    ...data.works.flatMap(w => w.images.map((i: { src?: string }) => i.src!)),
+  ])
   const files = await store.list(imgPrefix(slug))
   const unused = files.filter(f => !used.has(f.url))
+  const videos = files.filter(f => !unused.includes(f) && /\.(mp4|webm)$/.test(f.key))
+  if (videos.length > 1) return fail(413, 'too_many', 'ใช้วิดีโอได้ 1 ไฟล์ต่อพอร์ต')
   if (files.length - unused.length > MAX_IMAGES_PER_SITE) {
     return fail(413, 'too_many', `รูปรวมเกิน ${MAX_IMAGES_PER_SITE} รูป`)
   }

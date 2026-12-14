@@ -8,18 +8,19 @@ import { HStack } from '@astryxdesign/core/Layout'
 import {
   CARD_H,
   CARD_W,
-  LOGO_SRC,
-  MARK_SRC,
+  OWNER_LOOK,
   chrome,
   drawCardFace,
   drawMark,
   useImage,
   type BadgeArt,
+  type BadgeLook,
 } from './badgeArt'
 
 type Props = BadgeArt & {
   photo?: string
   monogram: string
+  look?: BadgeLook
   /** Rendered height in CSS pixels; width follows the image's proportions. */
   height: number
 }
@@ -29,10 +30,11 @@ const STRAP_H = 300
 const CLIP_H = 56
 const H = STRAP_H + CLIP_H + CARD_H + 60
 
-export function StaticBadge({ name, role, photo, monogram, height }: Props) {
+export function StaticBadge({ name, role, photo, monogram, look = OWNER_LOOK, height }: Props) {
   const img = useImage(photo)
-  const logo = useImage(LOGO_SRC)
-  const mark = useImage(MARK_SRC)
+  const logo = useImage(look.logo)
+  const mark = useImage(look.mark)
+  const stops = look.stops
 
   const src = useMemo(() => {
     const c = document.createElement('canvas')
@@ -43,7 +45,7 @@ export function StaticBadge({ name, role, photo, monogram, height }: Props) {
 
     // strap
     const sw = 72
-    ctx.fillStyle = chrome(ctx, 0, 0, 0, STRAP_H)
+    ctx.fillStyle = chrome(ctx, 0, 0, 0, STRAP_H, stops)
     ctx.fillRect(cx - sw / 2, 0, sw, STRAP_H)
     ctx.fillStyle = '#00000040'
     ctx.fillRect(cx - sw / 2, 0, 6, STRAP_H)
@@ -78,7 +80,7 @@ export function StaticBadge({ name, role, photo, monogram, height }: Props) {
     ctx.translate(x, y)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
-    drawCardFace(ctx, { name, role }, img, logo)
+    drawCardFace(ctx, { name, role }, img, logo, stops)
     ctx.restore()
 
     try {
@@ -87,7 +89,7 @@ export function StaticBadge({ name, role, photo, monogram, height }: Props) {
       // A photo that blocks canvas export: show the badge without breaking the page.
       return ''
     }
-  }, [name, role, monogram, img, logo, mark])
+  }, [name, role, monogram, img, logo, mark, stops])
 
   return (
     <HStack justify="center" height="100%">

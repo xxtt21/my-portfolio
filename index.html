@@ -36,6 +36,17 @@
           background-image: url(/bg-still.webp);
         }
       }
+      /* Pages made at /create can choose a plain background or their own picture
+         (src/Portfolio.tsx sets these classes and --page-bg). */
+      html.bg-plain body,
+      html.bg-plain.bg-ready body {
+        background: #000;
+      }
+      html.bg-image body,
+      html.bg-image.bg-ready body {
+        background: #000 var(--page-bg) center / cover no-repeat fixed;
+      }
+
       /* Tint over the background so text stays readable in both modes. */
       #root {
         height: 100dvh;
@@ -69,6 +80,8 @@
         border-radius: 99px;
         background: linear-gradient(180deg, #f4f4f5 0%, #c7d2fe 18%, #a5f3fc 36%, #fbcfe8 54%,
             #fde68a 72%, #c4b5fd 88%, #fafafa 100%) padding-box;
+        /* a page with its own theme colour gets a matching thumb */
+        background: var(--astryx-theme-rtpmn-chrome-fill) padding-box;
       }
       .astryx-layout-content::-webkit-scrollbar-thumb:hover {
         border-width: 2px;
@@ -125,6 +138,57 @@
       }
       html.no-splash #splash {
         display: none;
+      }
+
+      /* Opening screen of a page made at /create (src/intro.ts). */
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        background: #000;
+        cursor: pointer;
+        transition: opacity 0.6s ease;
+      }
+      #intro.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #intro .intro-media {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #intro .intro-logo {
+        max-width: 60vw;
+        max-height: 30vh;
+        animation: intro-in 1s ease both;
+      }
+      #intro .intro-name {
+        margin: 0;
+        padding: 0 24px;
+        text-align: center;
+        font: 800 clamp(40px, 9vw, 120px) / 1.05 Figtree, system-ui, sans-serif;
+        letter-spacing: -0.02em;
+        color: transparent;
+        background-image: var(--intro-fill);
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: intro-in 1s ease both;
+      }
+      @keyframes intro-in {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.98);
+          filter: blur(6px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #intro .intro-logo,
+        #intro .intro-name {
+          animation: none;
+        }
       }
     </style>
   </head>

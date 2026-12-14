@@ -224,7 +224,9 @@ export const rtpmnTheme = {
     "--astryx-theme-rtpmn-chrome-2": "light-dark(#5b4fc4, #a5b4fc)",
     "--astryx-theme-rtpmn-chrome-3": "light-dark(#0e7490, #67e8f9)",
     "--astryx-theme-rtpmn-chrome-4": "light-dark(#be185d, #f9a8d4)",
-    "--astryx-theme-rtpmn-chrome-5": "light-dark(#8a5a00, #fcd34d)"
+    "--astryx-theme-rtpmn-chrome-5": "light-dark(#8a5a00, #fcd34d)",
+    "--astryx-theme-rtpmn-chrome-fill": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+    "--astryx-theme-rtpmn-chrome-glow": "rgb(165 180 252 / 0.55)"
   },
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
@@ -232,7 +234,9 @@ export const rtpmnTheme = {
     "--astryx-theme-rtpmn-chrome-2": "rtpmn",
     "--astryx-theme-rtpmn-chrome-3": "rtpmn",
     "--astryx-theme-rtpmn-chrome-4": "rtpmn",
-    "--astryx-theme-rtpmn-chrome-5": "rtpmn"
+    "--astryx-theme-rtpmn-chrome-5": "rtpmn",
+    "--astryx-theme-rtpmn-chrome-fill": "rtpmn",
+    "--astryx-theme-rtpmn-chrome-glow": "rtpmn"
   },
   __localTokenLineage: ["neutral","rtpmn"],
   components: {
@@ -362,25 +366,25 @@ export const rtpmnTheme = {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)",
         ":hover": {
-          "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "backgroundImage": "var(--astryx-theme-rtpmn-chrome-fill)",
           "color": "#18181b"
         }
       },
       "base": {
         "transition": "background 0.25s, color 0.25s, box-shadow 0.25s",
         ":hover": {
-          "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "backgroundImage": "var(--astryx-theme-rtpmn-chrome-fill)",
           "color": "#18181b"
         }
       },
       "variant:chrome": {
-        "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+        "backgroundImage": "var(--astryx-theme-rtpmn-chrome-fill)",
         "color": "#18181b",
         "borderColor": "#a1a1aa",
         "borderWidth": "1px",
         "borderStyle": "solid",
         ":hover": {
-          "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "backgroundImage": "var(--astryx-theme-rtpmn-chrome-fill)",
           "color": "#18181b",
           "boxShadow": "0 0 10px 2px rgb(255 255 255 / 0.8), 0 0 26px 6px rgb(255 255 255 / 0.35)"
         },
@@ -519,10 +523,10 @@ export const rtpmnTheme = {
         "transition": "box-shadow 0.25s, transform 0.25s",
         ":hover": {
           "borderColor": "transparent",
-          "backgroundImage": "linear-gradient(var(--color-background-card), var(--color-background-card)), linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+          "backgroundImage": "linear-gradient(var(--color-background-card), var(--color-background-card)), var(--astryx-theme-rtpmn-chrome-fill)",
           "backgroundOrigin": "border-box",
           "backgroundClip": "padding-box, border-box",
-          "boxShadow": "0 0 18px -4px rgb(165 180 252 / 0.55)"
+          "boxShadow": "0 0 18px -4px var(--astryx-theme-rtpmn-chrome-glow)"
         }
       }
     },
@@ -558,7 +562,7 @@ export const rtpmnTheme = {
     },
     "token": {
       "color:chrome": {
-        "backgroundImage": "linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%)",
+        "backgroundImage": "var(--astryx-theme-rtpmn-chrome-fill)",
         "color": "#18181b"
       }
     }

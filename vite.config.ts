@@ -25,7 +25,7 @@ function localApi(): Plugin {
           try {
             const body = await fs.readFile(file)
             const ext = path.extname(file)
-            const types: Record<string, string> = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' }
+            const types: Record<string, string> = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json' }
             res.setHeader('content-type', types[ext] ?? 'application/octet-stream')
             res.end(body)
           } catch {

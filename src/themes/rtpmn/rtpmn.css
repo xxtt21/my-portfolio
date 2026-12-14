@@ -310,6 +310,8 @@
     --astryx-theme-rtpmn-chrome-3: light-dark(#0e7490, #67e8f9);
     --astryx-theme-rtpmn-chrome-4: light-dark(#be185d, #f9a8d4);
     --astryx-theme-rtpmn-chrome-5: light-dark(#8a5a00, #fcd34d);
+    --astryx-theme-rtpmn-chrome-fill: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    --astryx-theme-rtpmn-chrome-glow: rgb(165 180 252 / 0.55);
   }
 
   :scope {
@@ -453,7 +455,7 @@
   }
 
   .astryx-button[data-variant="destructive"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-image: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    background-image: var(--astryx-theme-rtpmn-chrome-fill);
     color: #18181b;
   }
 
@@ -462,12 +464,12 @@
   }
 
   .astryx-button:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-image: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    background-image: var(--astryx-theme-rtpmn-chrome-fill);
     color: #18181b;
   }
 
   .astryx-button[data-variant="chrome"] {
-    background-image: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    background-image: var(--astryx-theme-rtpmn-chrome-fill);
     color: #18181b;
     border-color: #a1a1aa;
     border-width: 1px;
@@ -475,7 +477,7 @@
   }
 
   .astryx-button[data-variant="chrome"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-image: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    background-image: var(--astryx-theme-rtpmn-chrome-fill);
     color: #18181b;
     box-shadow: 0 0 10px 2px rgb(255 255 255 / 0.8), 0 0 26px 6px rgb(255 255 255 / 0.35);
   }
@@ -660,10 +662,10 @@
 
   .astryx-clickable-card:hover:where(:not(:disabled,[aria-disabled="true"])) {
     border-color: transparent;
-    background-image: linear-gradient(var(--color-background-card), var(--color-background-card)), linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    background-image: linear-gradient(var(--color-background-card), var(--color-background-card)), var(--astryx-theme-rtpmn-chrome-fill);
     background-origin: border-box;
     background-clip: padding-box, border-box;
-    box-shadow: 0 0 18px -4px rgb(165 180 252 / 0.55);
+    box-shadow: 0 0 18px -4px var(--astryx-theme-rtpmn-chrome-glow);
   }
 
   .astryx-top-nav-item:hover:where(:not(:disabled,[aria-disabled="true"])) {
@@ -688,7 +690,7 @@
   }
 
   .astryx-token[data-color="chrome"] {
-    background-image: linear-gradient(115deg, #f4f4f5 0%, #d4d4d8 14%, #c7d2fe 28%, #a5f3fc 42%, #fbcfe8 56%, #fde68a 70%, #e4e4e7 84%, #fafafa 100%);
+    background-image: var(--astryx-theme-rtpmn-chrome-fill);
     color: #18181b;
   }
 

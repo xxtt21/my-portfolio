@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Theme } from '@astryxdesign/core/theme'
 import { VStack, HStack, Layout, LayoutHeader, LayoutContent } from '@astryxdesign/core/Layout'
 import { Text, Heading } from '@astryxdesign/core/Text'
 import { Button } from '@astryxdesign/core/Button'
@@ -15,7 +16,10 @@ import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav'
 import { Banner } from '@astryxdesign/core/Banner'
 import { HeroBadge } from './HeroBadge'
 import { Works } from './Works'
-import { monogramOf, type SiteData } from './siteData'
+import { monogramOf, type SiteData, type SiteStyle } from './siteData'
+import { OWNER_LOOK, type BadgeLook } from './badgeArt'
+import { accentPalette, isHexColor } from './accent'
+import { accentTheme } from './themes/rtpmn/accentTheme'
 import {
   ArrowDownTrayIcon,
   EnvelopeIcon,
@@ -46,7 +50,7 @@ function SectionTitle({ id, eyebrow, title }: { id: string; eyebrow: string; tit
   )
 }
 
-function Hero({ data }: { data: SiteData }) {
+function Hero({ data, look }: { data: SiteData; look: BadgeLook }) {
   const { profile, badge } = data
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6}>
@@ -90,6 +94,7 @@ function Hero({ data }: { data: SiteData }) {
           role={(badge.role || 'DESIGNER').toUpperCase()}
           photo={badge.photo}
           monogram={monogramOf(badge.name || profile.name)}
+          look={look}
         />
       </Grid>
     </Section>
@@ -133,12 +138,12 @@ function Skills({ skills }: { skills: SiteData['skills'] }) {
   )
 }
 
-function Projects({ works }: { works: SiteData['works'] }) {
+function Projects({ data }: { data: SiteData }) {
   return (
     <Section variant="transparent" paddingBlock={10} paddingInline={6} dividers={['top']}>
       <VStack gap={6}>
-        <SectionTitle id="works" eyebrow="WORKS" title="Selected work" />
-        <Works works={works} />
+        <SectionTitle id="works" eyebrow="WORKS" title={data.worksTitle?.trim() || 'Selected work'} />
+        <Works works={data.works} categories={data.categories} />
       </VStack>
     </Section>
   )
@@ -251,7 +256,7 @@ function Footer({ data, isMadeWithBuilder }: { data: SiteData; isMadeWithBuilder
     <Section variant="transparent" paddingBlock={6} paddingInline={6} dividers={['top']}>
       <HStack gap={4} vAlign="center" justify="between" wrap="wrap">
         <HStack gap={2} vAlign="center">
-          <img src="/logo-mark.webp" alt="" height={28} width={28} />
+          {!isMadeWithBuilder && <img src="/logo-mark.webp" alt="" height={28} width={28} />}
           <Text type="supporting" color="secondary">
             © {new Date().getFullYear()} {data.profile.name || 'Your Name'}.{' '}
             {isMadeWithBuilder ? (
@@ -285,7 +290,49 @@ type PortfolioProps = {
   isMadeWithBuilder?: boolean
 }
 
+/**
+ * Page background chosen at /create, set on the page itself (index.html styles it):
+ * the RTPMN glow by default, plain, or the owner's own picture.
+ */
+function usePageBackground(style: SiteStyle | undefined) {
+  const kind = style?.background === 'image' && !style.backgroundImage ? 'glow' : (style?.background ?? 'glow')
+  const image = style?.backgroundImage
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('bg-plain', kind === 'plain')
+    root.classList.toggle('bg-image', kind === 'image')
+    if (kind === 'image' && image) root.style.setProperty('--page-bg', `url("${image}")`)
+    return () => {
+      root.classList.remove('bg-plain', 'bg-image')
+      root.style.removeProperty('--page-bg')
+    }
+  }, [kind, image])
+}
+
 export function Portfolio({ data, mode, onToggleMode, isPreview, isMadeWithBuilder }: PortfolioProps) {
+  const accent = isHexColor(data.style?.accent) ? data.style.accent : undefined
+  usePageBackground(data.style)
+  // Pages made at /create carry their own logo and colour; the owner's page keeps the RTPMN badge.
+  const look = useMemo<BadgeLook>(
+    () =>
+      isMadeWithBuilder
+        ? { logo: data.logo, stops: accent ? accentPalette(accent).fill : undefined }
+        : OWNER_LOOK,
+    [isMadeWithBuilder, data.logo, accent],
+  )
+  const page = (
+    <PortfolioPage data={data} mode={mode} onToggleMode={onToggleMode} isPreview={isPreview} isMadeWithBuilder={isMadeWithBuilder} look={look} />
+  )
+  return accent ? (
+    <Theme theme={accentTheme(accent)} mode={mode}>
+      {page}
+    </Theme>
+  ) : (
+    page
+  )
+}
+
+function PortfolioPage({ data, mode, onToggleMode, isPreview, isMadeWithBuilder, look }: PortfolioProps & { look: BadgeLook }) {
   const isDark = mode === 'dark'
   const about = data.about.filter(p => p.trim() !== '')
   const skills = data.skills.filter(g => g.items.length > 0)
@@ -300,7 +347,12 @@ export function Portfolio({ data, mode, onToggleMode, isPreview, isMadeWithBuild
             heading={
               <Link href="#top" aria-label={`${data.profile.name || 'Portfolio'} — back to top`}>
                 {data.logo ? (
-                  <img src={data.logo} alt={data.profile.name} height={36} width={125} />
+                  // Any logo shape: fixed height, width follows, never wider than a third of the bar.
+                  <img
+                    src={data.logo}
+                    alt={data.profile.name}
+                    style={{ height: 'var(--size-element-md)', width: 'auto', maxWidth: '33vw', objectFit: 'contain' }}
+                  />
                 ) : (
                   <Text weight="bold">{data.profile.handle || data.profile.name || 'Portfolio'}</Text>
                 )}
@@ -326,10 +378,10 @@ export function Portfolio({ data, mode, onToggleMode, isPreview, isMadeWithBuild
       content={
         <LayoutContent role="main" padding={6}>
           <VStack gap={0} id="top">
-            <Hero data={data} />
+            <Hero data={data} look={look} />
             {about.length > 0 && <About about={about} />}
             {skills.length > 0 && <Skills skills={skills} />}
-            <Projects works={data.works} />
+            <Projects data={data} />
             <Contact email={data.profile.email} contactKey={data.contactKey} isPreview={isPreview} />
             <Footer data={data} isMadeWithBuilder={isMadeWithBuilder} />
           </VStack>

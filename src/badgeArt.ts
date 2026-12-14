@@ -4,6 +4,7 @@
  * No three.js here, so the static badge never pulls in the 3D bundle.
  */
 import { useEffect, useState } from 'react'
+import type { Stop } from './accent'
 
 export const CARD_W = 640
 export const CARD_H = 900
@@ -14,7 +15,7 @@ export type BadgeArt = {
 }
 
 /** Iridescent chrome stops, matching the site theme's chrome fill. */
-const CHROME_STOPS: [number, string][] = [
+export const CHROME_STOPS: Stop[] = [
   [0, '#f4f4f5'],
   [0.14, '#d4d4d8'],
   [0.28, '#c7d2fe'],
@@ -32,9 +33,10 @@ export function chrome(
   y0: number,
   x1: number,
   y1: number,
+  stops: Stop[] = CHROME_STOPS,
 ) {
   const g = ctx.createLinearGradient(x0, y0, x1, y1)
-  for (const [at, color] of CHROME_STOPS) g.addColorStop(at, color)
+  for (const [at, color] of stops) g.addColorStop(at, color)
   return g
 }
 
@@ -85,6 +87,15 @@ export function useImage(src?: string) {
 /** Logo files in public/: the wordmark for large spots, the "a" mark for small ones. */
 export const LOGO_SRC = '/logo.webp'
 export const MARK_SRC = '/logo-mark.webp'
+
+/**
+ * What the badge is branded with: a wordmark on the card, a round mark on the strap
+ * (initials without one) and the colours of the chrome parts.
+ */
+export type BadgeLook = { logo?: string; mark?: string; stops?: Stop[] }
+
+/** The site owner's own badge. */
+export const OWNER_LOOK: BadgeLook = { logo: LOGO_SRC, mark: MARK_SRC }
 
 /** Draws an image centred inside a box, keeping its proportions (like object-fit: contain). */
 function drawContain(
@@ -143,6 +154,7 @@ export function drawCardFace(
   { name, role }: BadgeArt,
   img: HTMLImageElement | null,
   logo: HTMLImageElement | null = null,
+  stops: Stop[] = CHROME_STOPS,
 ) {
   const w = CARD_W
   const h = CARD_H
@@ -158,13 +170,13 @@ export function drawCardFace(
   // faint iridescent sheen across the dark card
   ctx.save()
   ctx.globalAlpha = 0.14
-  ctx.fillStyle = chrome(ctx, 0, 0, w, h)
+  ctx.fillStyle = chrome(ctx, 0, 0, w, h, stops)
   ctx.fillRect(0, 0, w, h)
   ctx.restore()
 
   // thin chrome rim
   ctx.save()
-  ctx.strokeStyle = chrome(ctx, 0, h, w, 0)
+  ctx.strokeStyle = chrome(ctx, 0, h, w, 0, stops)
   ctx.lineWidth = 6
   ctx.globalAlpha = 0.85
   ctx.beginPath()
@@ -173,7 +185,7 @@ export function drawCardFace(
   ctx.restore()
 
   // chrome bar at the top
-  ctx.fillStyle = chrome(ctx, 0, 0, w, 0)
+  ctx.fillStyle = chrome(ctx, 0, 0, w, 0, stops)
   ctx.fillRect(0, 0, w, 18)
 
   // clip slot
@@ -227,14 +239,14 @@ export function drawCardFace(
 
   // role
   const roleY = nameTop + (lines.length - 1) * (size + 6) + 56
-  ctx.fillStyle = chrome(ctx, pad, 0, pad + 320, 0)
+  ctx.fillStyle = chrome(ctx, pad, 0, pad + 320, 0, stops)
   ctx.font = '700 34px system-ui, sans-serif'
   ctx.fillText(role.toUpperCase(), pad, roleY)
 
   // footer: RTPMN wordmark on the left, year on the right
   ctx.save()
   ctx.globalAlpha = 0.6
-  ctx.fillStyle = chrome(ctx, pad, 0, w - pad, 0)
+  ctx.fillStyle = chrome(ctx, pad, 0, w - pad, 0, stops)
   ctx.fillRect(pad, h - 80, w - pad * 2, 2)
   ctx.restore()
   ctx.fillStyle = '#71717a'

@@ -13,21 +13,20 @@ import { ClickableCard } from '@astryxdesign/core/ClickableCard'
 import { AspectRatio } from '@astryxdesign/core/AspectRatio'
 import { Lightbox } from '@astryxdesign/core/Lightbox'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
-import { CATEGORY_LABELS, type CategoryId, type Work } from './siteData'
+import { DEFAULT_CATEGORIES, type Work, type WorkCategory } from './siteData'
 
 const ALL = 'all'
 
-export function Works({ works }: { works: Work[] }) {
+export function Works({ works, categories = DEFAULT_CATEGORIES }: { works: Work[]; categories?: WorkCategory[] }) {
   const [category, setCategory] = useState<string>(ALL)
   const [open, setOpen] = useState<Work | null>(null)
   const [index, setIndex] = useState(0)
 
   const shown = works.filter(w => w.images.length > 0)
-  const used = (Object.keys(CATEGORY_LABELS) as CategoryId[]).filter(id =>
-    shown.some(w => w.category === id),
-  )
-  const tabs = [{ id: ALL, label: 'All' }, ...used.map(id => ({ id, label: CATEGORY_LABELS[id] }))]
-  const active = category === ALL || used.includes(category as CategoryId) ? category : ALL
+  // Only categories that have works get a tab; works in a removed category show under All.
+  const used = categories.filter(c => c.label.trim() && shown.some(w => w.category === c.id))
+  const tabs = [{ id: ALL, label: 'All' }, ...used]
+  const active = category === ALL || used.some(c => c.id === category) ? category : ALL
   const visible = active === ALL ? shown : shown.filter(w => w.category === active)
 
   if (shown.length === 0) {

@@ -7,6 +7,31 @@ import { Button } from '@astryxdesign/core/Button'
 import { Portfolio } from '../Portfolio'
 import type { SiteData } from '../siteData'
 import { loadPage } from './api'
+import { playIntro } from '../intro'
+import { isHexColor } from '../accent'
+
+/** The page's opening screen, once per visit to it in this tab. */
+function introOnce(slug: string, data: SiteData) {
+  const s = data.style
+  const kind = s?.intro
+  if (kind !== 'name' && kind !== 'media') return
+  if (kind === 'media' && !s?.introMedia) return
+  const key = `intro-seen:${slug}`
+  try {
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+  } catch {
+    // storage blocked: show it anyway
+  }
+  playIntro({
+    kind,
+    name: data.profile.name,
+    logo: data.logo,
+    media: s?.introMedia,
+    mediaType: s?.introMediaType,
+    accent: isHexColor(s?.accent) ? s.accent : undefined,
+  })
+}
 
 type Props = { slug: string; mode: 'light' | 'dark'; onToggleMode: () => void }
 
@@ -30,6 +55,7 @@ export function PublicPage({ slug, mode, onToggleMode }: Props) {
     load()
       .then(res => {
         if (!alive) return
+        introOnce(slug, res.data)
         setData(res.data)
         document.title = `${res.data.profile.name || slug} — Portfolio`
       })

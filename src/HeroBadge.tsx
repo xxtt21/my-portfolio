@@ -7,6 +7,7 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { Card } from '@astryxdesign/core/Card'
 import { StaticBadge } from './StaticBadge'
+import type { BadgeLook } from './badgeArt'
 
 const Lanyard = lazy(() => import('./Lanyard'))
 
@@ -45,9 +46,10 @@ type Props = {
   role: string
   photo?: string
   monogram: string
+  look?: BadgeLook
 }
 
-export function HeroBadge({ name, role, photo, monogram }: Props) {
+export function HeroBadge({ name, role, photo, monogram, look }: Props) {
   const isMobile = useMediaQuery(MOBILE_QUERY)
   const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   const canUse3D = !isMobile && !prefersReducedMotion
@@ -61,6 +63,7 @@ export function HeroBadge({ name, role, photo, monogram }: Props) {
       role={role}
       photo={photo}
       monogram={monogram}
+      look={look}
       height={height}
     />
   )
@@ -69,7 +72,7 @@ export function HeroBadge({ name, role, photo, monogram }: Props) {
     <Card variant="transparent" padding={0} height={height}>
       {canUse3D && isIdle ? (
         <Suspense fallback={still}>
-          <Lanyard name={name} role={role} photo={photo} monogram={monogram} />
+          <Lanyard name={name} role={role} photo={photo} monogram={monogram} look={look} />
         </Suspense>
       ) : (
         still

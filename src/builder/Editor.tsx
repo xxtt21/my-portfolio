@@ -28,18 +28,24 @@ import {
   ArrowUpIcon,
   ArrowTopRightOnSquareIcon,
   ClipboardDocumentIcon,
+  PlayIcon,
+  PlusIcon,
   TrashIcon,
 } from '@heroicons/react/24/outline'
 import { Portfolio } from '../Portfolio'
 import {
-  CATEGORY_LABELS,
+  DEFAULT_CATEGORIES,
+  MAX_CATEGORIES,
   MAX_IMAGES_PER_WORK,
   MAX_WORKS,
   emptySite,
-  type CategoryId,
   type SiteData,
+  type SiteStyle,
   type Work,
 } from '../siteData'
+import { ACCENT_PRESETS, isHexColor } from '../accent'
+import { playIntro } from '../intro'
+import { CHROME_STOPS } from '../badgeArt'
 import {
   getImage,
   imageRefs,
@@ -69,10 +75,32 @@ function useIsNarrow() {
   )
 }
 
-const CATEGORY_OPTIONS = (Object.keys(CATEGORY_LABELS) as CategoryId[]).map(id => ({
-  value: id,
-  label: CATEGORY_LABELS[id],
-}))
+const CHROME = 'chrome'
+const CUSTOM = 'custom'
+/** Round colour sample shown next to each colour in the list. */
+function Swatch({ fill }: { fill: string }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <defs>
+        <linearGradient id="swatch-chrome" x1="0" y1="0" x2="1" y2="1">
+          {CHROME_STOPS.map(([at, c]) => (
+            <stop key={at} offset={at} stopColor={c} />
+          ))}
+        </linearGradient>
+      </defs>
+      <circle cx="8" cy="8" r="7" fill={fill} stroke="currentColor" strokeOpacity="0.3" />
+    </svg>
+  )
+}
+
+const COLOR_OPTIONS = [
+  { value: CHROME, label: 'โครเมียมสีรุ้ง (ค่าเริ่มต้น)', icon: <Swatch fill="url(#swatch-chrome)" /> },
+  ...ACCENT_PRESETS.map(c => ({ ...c, icon: <Swatch fill={c.value} /> })),
+  { value: CUSTOM, label: 'กำหนดเอง (รหัสสี)' },
+]
+
+const MAX_VIDEO_BYTES = 4_000_000
+const MAX_RAW_IMAGE_BYTES = 1_500_000
 
 const splitList = (s: string) =>
   s
@@ -238,6 +266,61 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
 
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(loadError)
+  const style = data.style ?? {}
+  const setStyle = (patch: Partial<SiteStyle>) => update(d => ({ ...d, style: { ...d.style, ...patch } }))
+  const categories = data.categories ?? DEFAULT_CATEGORIES
+  const setCategories = (next: typeof categories) => update(d => ({ ...d, categories: next }))
+  const [isCustomColor, setCustomColor] = useState(
+    () => isHexColor(style.accent) && !ACCENT_PRESETS.some(c => c.value === style.accent),
+  )
+  const [hexDraft, setHexDraft] = useState(style.accent ?? '#')
+  const colorValue = isCustomColor ? CUSTOM : (style.accent ?? CHROME)
+
+  /** Shrinks one picture and keeps it in this browser; returns its reference. */
+  const keepPicture = async (file: File | File[] | null, maxSide: number, quality = 0.85) => {
+    const f = Array.isArray(file) ? file[0] : file
+    if (!f) return undefined
+    setBusy('กำลังย่อรูป…')
+    try {
+      const { blob } = await shrinkImage(f, maxSide, quality)
+      return await putImage(blob)
+    } catch {
+      setError('อ่านรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG')
+      return undefined
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const addIntroMedia = async (file: File | File[] | null) => {
+    const f = Array.isArray(file) ? file[0] : file
+    if (!f) return
+    if (f.type.startsWith('video/')) {
+      if (!/^video\/(mp4|webm)$/.test(f.type)) return setError('วิดีโอต้องเป็นไฟล์ MP4 หรือ WebM')
+      if (f.size > MAX_VIDEO_BYTES) return setError('วิดีโอใหญ่เกิน 4 MB ลองตัดให้สั้นลง หรือลดความละเอียด')
+      setStyle({ introMedia: await putImage(f), introMediaType: 'video' })
+      return
+    }
+    // A GIF keeps its animation if it is small enough; other pictures are shrunk.
+    if (f.type === 'image/gif' && f.size <= MAX_RAW_IMAGE_BYTES) {
+      setStyle({ introMedia: await putImage(f), introMediaType: 'image' })
+      return
+    }
+    const ref = await keepPicture(f, 1600)
+    if (ref) setStyle({ introMedia: ref, introMediaType: 'image' })
+  }
+
+  const previewIntro = () => {
+    if (style.intro !== 'name' && style.intro !== 'media') return
+    playIntro({
+      kind: style.intro,
+      name: data.profile.name,
+      logo: src(data.logo),
+      media: src(style.introMedia),
+      mediaType: style.introMediaType,
+      accent: isHexColor(style.accent) ? style.accent : undefined,
+    })
+  }
 
   const addPhoto = async (file: File | File[] | null) => {
     const f = Array.isArray(file) ? file[0] : file
@@ -266,7 +349,7 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
           id: newId(),
           title,
           description: '',
-          category: 'other',
+          category: categories[0]?.id ?? '',
           tags: [],
           images: [{ src: await putImage(blob), alt: title }],
         })
@@ -377,7 +460,162 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
         </VStack>
       </Card>
 
-      {/* 2. Badge */}
+      {/* 2. Look */}
+      <Card padding={4}>
+        <VStack gap={4}>
+          <Heading level={3}>หน้าตาเว็บ</Heading>
+
+          {data.logo && src(data.logo) ? (
+            <HStack gap={3} vAlign="center">
+              <Thumbnail
+                src={src(data.logo)}
+                alt="โลโก้"
+                label="โลโก้"
+                showRemoveOn="always"
+                onRemove={() => update(d => ({ ...d, logo: undefined }))}
+              />
+              <Text type="supporting" color="secondary">
+                โลโก้จะอยู่มุมซ้ายบน บนบัตรห้อยคอ และหน้าเข้า
+              </Text>
+            </HStack>
+          ) : (
+            <FileInput
+              label="โลโก้ของคุณ"
+              mode="dropzone"
+              accept="image/*"
+              value={null}
+              onChange={async f => {
+                const logo = await keepPicture(f, 600, 0.9)
+                if (logo) update(d => ({ ...d, logo }))
+              }}
+              placeholder="ลากไฟล์โลโก้มาวาง (PNG พื้นใสสวยที่สุด)"
+              description="ไม่ใส่ก็ได้ จะใช้ชื่อเป็นตัวอักษรแทน"
+              isOptional
+            />
+          )}
+
+          <Selector
+            label="สีธีม"
+            options={COLOR_OPTIONS}
+            value={colorValue}
+            onChange={v => {
+              if (!v) return
+              if (v === CUSTOM) {
+                setCustomColor(true)
+                if (isHexColor(hexDraft)) setStyle({ accent: hexDraft })
+                return
+              }
+              setCustomColor(false)
+              setStyle({ accent: v === CHROME ? undefined : v })
+            }}
+            description="สีของปุ่ม หัวข้อ แท็ก และสายคล้องบัตร"
+          />
+          {isCustomColor && (
+            <TextInput
+              label="รหัสสี"
+              value={hexDraft}
+              onChange={v => {
+                const hex = v.startsWith('#') ? v : `#${v}`
+                setHexDraft(hex)
+                if (isHexColor(hex)) setStyle({ accent: hex.toLowerCase() })
+              }}
+              placeholder="#8b5cf6"
+              description="รหัสสีแบบ #RRGGBB เช่น #8b5cf6"
+              status={hexDraft.length > 1 && !isHexColor(hexDraft) ? { type: 'warning', message: 'ใส่ให้ครบ 6 หลัก' } : undefined}
+            />
+          )}
+
+          <Text weight="semibold">พื้นหลัง</Text>
+          <SegmentedControl
+            label="พื้นหลัง"
+            value={style.background ?? 'glow'}
+            onChange={v => setStyle({ background: v as SiteStyle['background'] })}
+            size="sm">
+            <SegmentedControlItem value="glow" label="เรืองแสง" />
+            <SegmentedControlItem value="plain" label="สีพื้น" />
+            <SegmentedControlItem value="image" label="รูปของฉัน" />
+          </SegmentedControl>
+          {style.background === 'image' &&
+            (style.backgroundImage && src(style.backgroundImage) ? (
+              <HStack gap={3} vAlign="center">
+                <Thumbnail
+                  src={src(style.backgroundImage)}
+                  alt="รูปพื้นหลัง"
+                  label="รูปพื้นหลัง"
+                  showRemoveOn="always"
+                  onRemove={() => setStyle({ backgroundImage: undefined })}
+                />
+                <Text type="supporting" color="secondary">
+                  เว็บจะหรี่รูปลงเล็กน้อยให้อ่านตัวหนังสือง่าย
+                </Text>
+              </HStack>
+            ) : (
+              <FileInput
+                label="รูปพื้นหลัง"
+                mode="dropzone"
+                accept="image/*"
+                value={null}
+                onChange={async f => {
+                  const backgroundImage = await keepPicture(f, 1920, 0.8)
+                  if (backgroundImage) setStyle({ backgroundImage })
+                }}
+                placeholder="ลากรูปแนวนอนมาวาง"
+              />
+            ))}
+
+          <VStack gap={1}>
+            <Text weight="semibold">หน้าเข้า</Text>
+            <Text type="supporting" color="secondary">
+              ขึ้นเต็มจอครั้งแรกที่คนเปิดเว็บ แล้วค่อยๆ จางไป
+            </Text>
+          </VStack>
+          <SegmentedControl
+            label="หน้าเข้า"
+            value={style.intro ?? 'none'}
+            onChange={v => setStyle({ intro: v as SiteStyle['intro'] })}
+            size="sm">
+            <SegmentedControlItem value="none" label="ไม่มี" />
+            <SegmentedControlItem value="name" label="ชื่อหรือโลโก้" />
+            <SegmentedControlItem value="media" label="รูปหรือวิดีโอ" />
+          </SegmentedControl>
+          {style.intro === 'media' &&
+            (style.introMedia && src(style.introMedia) ? (
+              <HStack gap={3} vAlign="center">
+                {style.introMediaType === 'video' ? (
+                  <Token label="วิดีโอหน้าเข้า" />
+                ) : (
+                  <Thumbnail src={src(style.introMedia)} alt="รูปหน้าเข้า" label="รูปหน้าเข้า" />
+                )}
+                <Button
+                  label="เปลี่ยนไฟล์"
+                  variant="ghost"
+                  size="sm"
+                  icon={<Icon icon={TrashIcon} />}
+                  onClick={() => setStyle({ introMedia: undefined, introMediaType: undefined })}
+                />
+              </HStack>
+            ) : (
+              <FileInput
+                label="รูป, GIF หรือวิดีโอหน้าเข้า"
+                mode="dropzone"
+                accept="image/*,video/mp4,video/webm"
+                value={null}
+                onChange={addIntroMedia}
+                placeholder="ลากไฟล์มาวาง (วิดีโอ MP4 ไม่เกิน 4 MB สั้นๆ 3–8 วินาที)"
+              />
+            ))}
+          {(style.intro === 'name' || (style.intro === 'media' && style.introMedia)) && (
+            <Button label="ดูตัวอย่างหน้าเข้า" variant="secondary" size="sm" icon={<Icon icon={PlayIcon} />} onClick={previewIntro} />
+          )}
+          {busy && (
+            <Text type="supporting" color="secondary">
+              {busy}
+            </Text>
+          )}
+        </VStack>
+      </Card>
+
+      {/* 3. Badge */}
       <Card padding={4}>
         <VStack gap={4}>
           <Heading level={3}>บัตรห้อยคอ 3D</Heading>
@@ -421,7 +659,7 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
         </VStack>
       </Card>
 
-      {/* 3. About + skills */}
+      {/* 4. About + skills */}
       <Card padding={4}>
         <VStack gap={4}>
           <Heading level={3}>เกี่ยวกับฉันและทักษะ</Heading>
@@ -474,7 +712,7 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
         </VStack>
       </Card>
 
-      {/* 4. Works */}
+      {/* 5. Works */}
       <Card padding={4}>
         <VStack gap={4}>
           <HStack justify="between" vAlign="center">
@@ -483,6 +721,47 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
               {data.works.length}/{MAX_WORKS}
             </Text>
           </HStack>
+          <TextInput
+            label="หัวข้อส่วนผลงาน"
+            value={data.worksTitle ?? ''}
+            onChange={worksTitle => update(d => ({ ...d, worksTitle }))}
+            placeholder="Selected work"
+            isOptional
+          />
+          <VStack gap={2}>
+            <Text weight="semibold">หมวดผลงาน</Text>
+            <Text type="supporting" color="secondary">
+              ตั้งชื่อหมวดเอง แล้วเลือกหมวดให้แต่ละผลงานข้างล่าง หมวดที่มีผลงานจะขึ้นเป็นแท็บบนเว็บ
+            </Text>
+            {categories.map((c, i) => (
+              <HStack key={c.id} gap={2} vAlign="center">
+                <TextInput
+                  label={`หมวดที่ ${i + 1}`}
+                  isLabelHidden
+                  value={c.label}
+                  onChange={label => setCategories(categories.map(x => (x.id === c.id ? { ...x, label } : x)))}
+                  placeholder="เช่น Logo, Poster, Photography"
+                  width="100%"
+                />
+                <IconButton
+                  label={`ลบหมวด ${c.label}`}
+                  variant="ghost"
+                  size="sm"
+                  icon={<Icon icon={TrashIcon} />}
+                  onClick={() => setCategories(categories.filter(x => x.id !== c.id))}
+                />
+              </HStack>
+            ))}
+            {categories.length < MAX_CATEGORIES && (
+              <Button
+                label="เพิ่มหมวด"
+                variant="secondary"
+                size="sm"
+                icon={<Icon icon={PlusIcon} />}
+                onClick={() => setCategories([...categories, { id: `c-${newId()}`, label: '' }])}
+              />
+            )}
+          </VStack>
           {data.works.length < MAX_WORKS && (
             <FileInput
               label="เพิ่มผลงาน"
@@ -543,9 +822,10 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
                 />
                 <Selector
                   label="หมวด"
-                  options={CATEGORY_OPTIONS}
-                  value={work.category}
-                  onChange={v => v && setWork(work.id, { category: v as CategoryId })}
+                  options={categories.map(c => ({ value: c.id, label: c.label || 'หมวดไม่มีชื่อ' }))}
+                  value={categories.some(c => c.id === work.category) ? work.category : undefined}
+                  onChange={v => v && setWork(work.id, { category: v })}
+                  placeholder="เลือกหมวด"
                 />
                 <TextInput
                   label="แท็ก (คั่นด้วย ,)"
@@ -595,7 +875,7 @@ function EditorForm({ draft, setDraft, update, urls, loadError }: FormProps) {
         </VStack>
       </Card>
 
-      {/* 5. Publish */}
+      {/* 6. Publish */}
       <PublishCard draft={draft} setDraft={setDraft} setError={setError} />
 
       <Divider />

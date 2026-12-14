@@ -71,7 +71,13 @@ export async function pruneImages(keep: Set<string>) {
 
 /** Every image reference a SiteData uses. */
 export function imageRefs(data: SiteData): string[] {
-  return [data.badge.photo, ...data.works.flatMap(w => w.images.map(i => i.src))].filter(
+  return [
+    data.badge.photo,
+    data.logo,
+    data.style?.backgroundImage,
+    data.style?.introMedia,
+    ...data.works.flatMap(w => w.images.map(i => i.src)),
+  ].filter(
     (s): s is string => Boolean(s),
   )
 }
@@ -81,6 +87,12 @@ export function mapImages(data: SiteData, map: (src: string) => string): SiteDat
   return {
     ...data,
     badge: { ...data.badge, photo: data.badge.photo ? map(data.badge.photo) : undefined },
+    logo: data.logo ? map(data.logo) : undefined,
+    style: data.style && {
+      ...data.style,
+      backgroundImage: data.style.backgroundImage ? map(data.style.backgroundImage) : undefined,
+      introMedia: data.style.introMedia ? map(data.style.introMedia) : undefined,
+    },
     works: data.works.map(w => ({
       ...w,
       images: w.images.map(i => ({ ...i, src: map(i.src), thumb: i.thumb ? map(i.thumb) : undefined })),
